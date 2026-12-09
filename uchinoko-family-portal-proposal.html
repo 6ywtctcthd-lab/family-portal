@@ -1,0 +1,4904 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>【改善提案デモ】うちの子ファミリーポータル｜ペット台帳＆防災ケア</title>
+<meta name="claude:search" content="ペットの台帳と防災備蓄を1つにまとめた、日本語のペット管理ツールの改善提案デモ。うちの子の登録、備蓄量の算出、期限通知に加え、避難所用のペット情報シート・動物病院向けサマリー・迷子ポスターの作成、備えチェック、手続きリンクを使える。やさしい緑色のスマホ向け画面。ペット手帳アプリや防災アプリに近い。">
+<style>
+  :root {
+    --primary: #2b593f;
+    --primary-dark: #1f422e;
+    --accent: #e89f3c;
+    --danger: #c93b2b;
+    --info: #1f6fa8;
+    --bg: #f7f5f0;
+    --card: #ffffff;
+    --border: #e2e7e4;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: #2b2b2b; margin: 0; padding: 14px; }
+  .container { max-width: 560px; margin: 0 auto; background: var(--card); border-radius: 18px; padding: 18px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); position: relative; }
+
+  /* ヘッダー＆右上のメニューボタン */
+  .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 14px; border-bottom: 1px solid #edf1ef; padding-bottom: 12px; }
+  .brand-badge { display: inline-block; background: #e8f1ec; color: var(--primary); font-size: 0.7rem; font-weight: bold; padding: 2px 9px; border-radius: 999px; margin-bottom: 3px; }
+  h1 { font-size: 1.24rem; color: var(--primary); margin: 2px 0; }
+  .subtitle { font-size: 0.76rem; color: #666; margin: 0; }
+  .menu-trigger-wrap { position: relative; flex-shrink: 0; }
+  .btn-menu { background: #f2f6f3; color: var(--primary); border: 1px solid #d5e0d9; border-radius: 10px; padding: 8px 12px; font-size: 0.84rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+  .btn-menu:hover { background: #e6efe9; }
+  .alert-dot { display: inline-block; background: var(--danger); color: #fff; font-size: 0.7rem; padding: 1px 6px; border-radius: 999px; }
+
+  /* ドロップダウンメニュー */
+  .menu-dropdown { display: none; position: absolute; right: 0; top: 44px; width: 248px; background: #fff; border: 1px solid #dce3df; border-radius: 14px; box-shadow: 0 10px 26px rgba(0,0,0,0.14); padding: 8px; z-index: 900; }
+  .menu-dropdown.open { display: block; }
+  .menu-group-label { font-size: 0.7rem; font-weight: bold; color: #888; padding: 6px 10px 4px; }
+  .menu-item { width: 100%; text-align: left; background: transparent; border: none; border-radius: 9px; padding: 9px 10px; font-size: 0.84rem; font-weight: bold; color: #2b2b2b; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .menu-item:hover { background: #f3f7f4; }
+  .menu-item.active-item { background: #e8f1ec; color: var(--primary); }
+  .menu-divider { height: 1px; background: #edf1ef; margin: 6px 0; }
+
+  /* サブツール画面の「ポータルへ戻る」バー */
+  .sub-header-bar { display: flex; justify-content: space-between; align-items: center; background: #f3f7f4; border: 1px solid #dce6e0; border-radius: 10px; padding: 8px 12px; margin-bottom: 14px; }
+  .sub-screen-title { font-size: 0.88rem; font-weight: bold; color: var(--primary); }
+  .btn-back-portal { background: #fff; color: var(--primary); border: 1px solid #c6d4cc; border-radius: 8px; padding: 5px 10px; font-size: 0.78rem; font-weight: bold; cursor: pointer; }
+  .btn-back-portal:hover { background: #e8f1ec; }
+
+  /* 共通フォーム・ボタン */
+  .form-group { margin-bottom: 12px; }
+  label { display: block; font-weight: bold; font-size: 0.85rem; margin-bottom: 5px; color: #444; }
+  select, input[type="number"], input[type="text"], input[type="date"], textarea {
+    width: 100%; padding: 10px; border: 1px solid #d5dcd8; border-radius: 8px; font-size: 0.92rem; box-sizing: border-box; background: #fff; font-family: inherit;
+  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .age-badge { font-size: 0.78rem; color: var(--primary); font-weight: bold; margin-top: 4px; min-height: 1.1em; }
+  .checkbox-group { display: flex; flex-direction: column; gap: 8px; background: #f4f8f5; padding: 11px; border-radius: 8px; }
+  .checkbox-group label { font-weight: normal; display: flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; font-size: 0.86rem; }
+
+  .btn-primary { width: 100%; background: var(--primary); color: #fff; border: none; padding: 13px; font-size: 0.96rem; font-weight: bold; border-radius: 10px; cursor: pointer; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-accent { width: 100%; background: var(--accent); color: #fff; border: none; padding: 12px; font-size: 0.92rem; font-weight: bold; border-radius: 10px; cursor: pointer; }
+  .btn-sm { padding: 7px 10px; border-radius: 8px; border: none; font-size: 0.78rem; font-weight: bold; cursor: pointer; }
+  .btn-green { background: var(--primary); color: #fff; }
+  .btn-orange { background: var(--accent); color: #fff; }
+  .btn-red { background: var(--danger); color: #fff; }
+  .btn-blue { background: var(--info); color: #fff; }
+  .btn-soft { background: #eef3f0; color: var(--primary); }
+  .btn-del { background: #f5e6e6; color: #b53636; }
+
+  /* ポータルサマリーバー */
+  .portal-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .stat-box { background: #f5f8f6; border: 1px solid #e1e8e4; border-radius: 10px; padding: 9px 6px; text-align: center; }
+  .stat-num { font-size: 1.15rem; font-weight: bold; color: var(--primary); }
+  .stat-num.warn { color: var(--danger); }
+  .stat-label { font-size: 0.7rem; color: #666; margin-top: 2px; }
+
+  /* ファミリーカード */
+  .family-list { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+  .family-card { border: 1px solid var(--border); border-radius: 14px; padding: 14px; background: #fbfcfb; }
+  .family-top { display: flex; gap: 12px; align-items: flex-start; }
+  .pet-photo-wrap { width: 78px; height: 78px; border-radius: 12px; background: #e9efec; flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1px solid #d5e0da; cursor: pointer; }
+  .pet-photo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pet-photo-placeholder { font-size: 0.7rem; color: #5b7065; text-align: center; padding: 4px; line-height: 1.3; }
+  .family-body { flex: 1; min-width: 0; }
+  .family-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 6px; }
+  .family-name { font-size: 1.08rem; font-weight: bold; color: var(--primary); }
+  .family-meta { font-size: 0.82rem; color: #555; line-height: 1.5; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .mini-tag { font-size: 0.72rem; background: #e8f0ec; color: var(--primary); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+  .mini-tag.warn { background: #fdecea; color: var(--danger); }
+  .family-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e3e8e5; }
+
+  /* 期限アラートカード */
+  .alert-banner { background: #fff4e5; border-left: 4px solid #ff9800; padding: 10px 12px; border-radius: 8px; font-size: 0.82rem; color: #7a4100; margin-bottom: 12px; line-height: 1.45; }
+  .expiry-card { border: 1px solid var(--border); border-left: 5px solid var(--primary); border-radius: 10px; padding: 12px; background: #fff; margin-bottom: 10px; }
+  .expiry-card.expired { border-left-color: var(--danger); background: #fff8f7; }
+  .expiry-card.soon { border-left-color: #f59e0b; background: #fffdf5; }
+  .expiry-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .expiry-title { font-weight: bold; font-size: 0.95rem; color: #222; }
+  .status-pill { font-size: 0.72rem; font-weight: bold; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .pill-ok { background: #e6f4ea; color: #1e6e38; }
+  .pill-soon { background: #fef3c7; color: #92400e; }
+  .pill-expired { background: #fee2e2; color: #b91c1c; }
+  .expiry-meta { font-size: 0.8rem; color: #555; margin-top: 5px; line-height: 1.45; }
+
+  /* シミュレーター結果 */
+  .result { margin-top: 18px; border-top: 2px dashed #e0e0e0; padding-top: 14px; display: none; }
+  .res-card { background: #f8faf9; border-left: 4px solid var(--primary); padding: 11px; border-radius: 8px; margin-bottom: 9px; }
+  .res-title { font-size: 0.82rem; color: #666; }
+  .res-val { font-size: 1.1rem; font-weight: bold; color: #222; margin-top: 2px; }
+  .nurse-box { background: #fff4e5; border-left: 4px solid #ff9800; padding: 12px; border-radius: 8px; font-size: 0.84rem; color: #8a4b00; margin-top: 10px; line-height: 1.5; }
+
+  .empty-state { text-align: center; color: #777; font-size: 0.88rem; padding: 24px 12px; background: #f9fafb; border-radius: 12px; line-height: 1.55; }
+  .backup-box { margin-top: 18px; padding-top: 14px; border-top: 1px dashed #e0e0e0; }
+  .backup-note { font-size: 0.76rem; color: #777; margin-top: 6px; line-height: 1.4; }
+
+  /* モーダル */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 1000; overflow-y: auto; }
+  .modal-box { background: #fff; border-radius: 16px; width: 100%; max-width: 500px; padding: 18px; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.22); }
+  .modal-title { font-size: 1.08rem; font-weight: bold; color: var(--primary); margin: 0 0 10px 0; }
+  .section-divider { font-size: 0.8rem; font-weight: bold; color: var(--primary); background: #f0f6f2; padding: 6px 10px; border-radius: 6px; margin: 12px 0 9px 0; }
+
+  /* 全画面 緊急時身分証カード */
+  .idcard-overlay { position: fixed; inset: 0; background: #1d2b24; display: none; flex-direction: column; align-items: center; justify-content: flex-start; padding: 14px; z-index: 1100; overflow-y: auto; }
+  .idcard-topbar { width: 100%; max-width: 520px; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; color: #fff; flex-wrap: wrap; }
+  .idcard-sheet { width: 100%; max-width: 520px; background: #fffef9; border-radius: 20px; border: 3px solid var(--danger); padding: 18px; box-sizing: border-box; box-shadow: 0 12px 32px rgba(0,0,0,0.35); }
+  .idcard-badge { display: inline-block; background: var(--danger); color: #fff; font-size: 0.74rem; font-weight: bold; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.04em; }
+  .idcard-hero { display: flex; gap: 14px; align-items: center; margin-top: 12px; padding-bottom: 14px; border-bottom: 2px solid #ece6d8; }
+  .idcard-photo { width: 90px; height: 90px; border-radius: 14px; background: #eef2ef; border: 2px solid var(--primary); flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .idcard-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .idcard-name { font-size: 1.4rem; font-weight: bold; color: #1f2923; margin: 0 0 4px 0; }
+  .idcard-sub { font-size: 0.85rem; color: #555; line-height: 1.45; }
+  .idcard-grid { display: grid; grid-template-columns: 1fr; gap: 9px; margin-top: 12px; }
+  .idcard-item { background: #f8f6f0; border-radius: 10px; padding: 9px 12px; border-left: 4px solid var(--primary); }
+  .idcard-item.warn { background: #fff5f4; border-left-color: var(--danger); }
+  .idcard-item.owner { background: #f2f7fb; border-left-color: var(--info); }
+  .idcard-label { font-size: 0.74rem; font-weight: bold; color: #666; margin-bottom: 2px; }
+  .idcard-val { font-size: 0.94rem; font-weight: bold; color: #222; white-space: pre-line; line-height: 1.45; }
+  .qr-box { margin-top: 12px; padding: 11px; background: #fff; border: 1px dashed #ccc; border-radius: 12px; display: flex; align-items: center; gap: 12px; }
+  .qr-box img { width: 100px; height: 100px; flex-shrink: 0; border-radius: 6px; background: #f4f4f4; }
+  .qr-desc { font-size: 0.76rem; color: #555; line-height: 1.45; }
+  .idcard-footer { margin-top: 12px; font-size: 0.74rem; color: #777; text-align: center; }
+
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #222; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 0.84rem; display: none; z-index: 1200; }
+
+  /* ===== 改善提案版：追加スタイル ===== */
+  html.large { font-size: 118%; }
+  button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid #1f6fa8; outline-offset: 2px; }
+  .demo-banner { background: #eaf3fb; border: 1px solid #bcd6ea; color: #1b4f7a; border-radius: 10px; padding: 8px 10px; font-size: 0.76rem; line-height: 1.5; margin-bottom: 12px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .quick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .card-soft { background: #f5f8f6; border: 1px solid #dfe7e2; border-radius: 12px; padding: 13px; margin-bottom: 14px; }
+  .note-small { font-size: 0.78rem; color: #666; line-height: 1.55; }
+  .todo-box { border: 2px dashed #e0b34a; background: #fffaf0; border-radius: 12px; padding: 12px; margin-bottom: 14px; font-size: 0.84rem; line-height: 1.55; }
+  .todo-box .todo { color: #b45309; font-weight: bold; }
+  .h-sub { font-size: 0.95rem; font-weight: bold; color: var(--primary); margin: 18px 0 8px; }
+  .chk-group-title { font-size: 0.8rem; font-weight: bold; color: var(--primary); background: #f0f6f2; padding: 6px 10px; border-radius: 6px; margin: 14px 0 8px; }
+  .chk-item { display: flex; gap: 9px; align-items: flex-start; padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 7px; font-size: 0.86rem; line-height: 1.45; background: #fff; cursor: pointer; font-weight: normal; }
+  .chk-item input { margin-top: 3px; flex-shrink: 0; }
+  .chk-item.done { background: #eef7f1; border-color: #bfd9c8; }
+  .progress { height: 12px; background: #e6ece8; border-radius: 999px; overflow: hidden; margin: 8px 0; }
+  .progress > div { height: 100%; background: var(--primary); width: 0; transition: width .25s; }
+  .link-btn { display: block; text-decoration: none; text-align: left; background: #fff; border: 1px solid #c6d4cc; color: var(--primary); border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; font-weight: bold; margin-bottom: 8px; line-height: 1.4; }
+  .link-btn small { display: block; font-weight: normal; color: #666; margin-top: 2px; }
+  .link-btn:hover { background: #eef5f0; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 6px 0 12px; }
+  .tbl th, .tbl td { border: 1px solid #d5dcd8; padding: 6px 8px; text-align: left; vertical-align: top; line-height: 1.45; }
+  .tbl th { background: #f0f6f2; width: 32%; }
+  .ul-tight { margin: 4px 0 10px; padding-left: 1.2em; font-size: 0.84rem; line-height: 1.6; }
+  .tag-new { display: inline-block; background: #fde68a; color: #7a4100; font-size: 0.66rem; font-weight: bold; padding: 1px 6px; border-radius: 999px; margin-left: 4px; vertical-align: middle; }
+  .auto-card { border: 1px solid var(--border); border-left: 5px solid var(--info); border-radius: 10px; padding: 12px; background: #fff; margin-bottom: 10px; }
+  .auto-card.expired { border-left-color: var(--danger); background: #fff8f7; }
+  .auto-card.soon { border-left-color: #f59e0b; background: #fffdf5; }
+
+  /* 提示票（避難所受付票・病院サマリー・迷子ポスター） */
+  .sheet { background: #fff; border: 2px solid #333; border-radius: 6px; padding: 14px; color: #111; font-size: 0.86rem; line-height: 1.5; }
+  .sheet h2 { margin: 0; font-size: 1.1rem; }
+  .sheet table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+  .sheet th, .sheet td { border: 1px solid #999; padding: 5px 7px; text-align: left; vertical-align: top; font-size: 0.8rem; }
+  .sheet th { background: #f0f0f0; width: 30%; }
+  .sheet th.pet-head { background: #e8f1ec; width: auto; font-size: 0.9rem; }
+  .sheet .sheet-foot { font-size: 0.72rem; color: #555; margin-top: 8px; }
+  .sheet-qr { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+  .sheet-qr img { width: 96px; height: 96px; image-rendering: pixelated; }
+  .poster { border: 8px solid var(--danger); border-radius: 12px; padding: 16px; background: #fff; color: #111; text-align: center; }
+  .poster .poster-title { font-size: 2rem; font-weight: bold; color: var(--danger); letter-spacing: .08em; }
+  .poster .poster-photo { width: 220px; height: 220px; max-width: 70%; object-fit: cover; border-radius: 12px; border: 3px solid #333; margin: 10px auto; display: block; background: #eee; }
+  .poster .poster-name { font-size: 1.7rem; font-weight: bold; margin: 4px 0; }
+  .poster .poster-tel { font-size: 1.5rem; font-weight: bold; color: #111; margin-top: 10px; }
+  .poster table { margin: 8px auto; text-align: left; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    body * { visibility: hidden; }
+    #sharePreview, #sharePreview * { visibility: visible; }
+    #sharePreview { position: absolute; left: 0; top: 0; width: 100%; margin: 0; }
+    .container { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="demo-banner" role="note"><span>💡 <strong>改善提案デモ版</strong>：元のポータルに「避難所用シート（様式切り替え）・病院提示票・迷子ポスター・備えチェック・手続きリンク・信頼情報」を追加した試作です。入力内容はこの端末内にのみ保存され、外部へは送信しません。</span><button class="btn-sm btn-soft" style="flex-shrink:0;" onclick="switchView('about')">変更点</button></div>
+  <!-- トップヘッダー＆右上のメニュー -->
+  <div class="top-bar">
+    <div>
+      <span class="brand-badge">愛玩動物看護師監修｜ファミリーポータル</span>
+      <h1>🐾 うちの子ファミリーポータル</h1>
+      <p class="subtitle">うちの子台帳・緊急時身分証・備蓄＆期限ケア</p>
+    </div>
+
+    <div class="menu-trigger-wrap" id="menuWrap">
+      <button class="btn-menu" onclick="toggleMenu(event)">
+        ☰ メニュー <span class="alert-dot" id="menuAlertDot" style="display:none;">0</span>
+      </button>
+      <div class="menu-dropdown" id="menuDropdown">
+        <div class="menu-group-label">メイン台帳</div>
+        <button class="menu-item active-item" id="menuItemPortal" onclick="selectMenuView('portal')">
+          <span>🏡 ファミリーポータル</span>
+          <span style="font-size:0.75rem; color:#666;" id="menuFamilyCount">0頭/羽</span>
+        </button>
+        <button class="menu-item" onclick="selectMenuView('register')">
+          <span>＋ 新しいうちの子を登録</span>
+        </button>
+
+        <div class="menu-divider"></div>
+        <div class="menu-group-label">サブツール（ポータル連携）</div>
+        <button class="menu-item" id="menuItemSim" onclick="selectMenuView('sim')">
+          <span>🎒 防災備蓄算出</span>
+        </button>
+        <button class="menu-item" id="menuItemExpiry" onclick="selectMenuView('expiry')">
+          <span>⏰ 期限通知・カレンダー</span>
+          <span class="alert-dot" id="menuExpiryBadge" style="display:none;">0</span>
+        </button>
+
+        <div class="menu-divider"></div>
+        <div class="menu-group-label">提示・備え・手続き<span class="tag-new">追加</span></div>
+        <button class="menu-item" id="menuItemShare" onclick="selectMenuView('share')">
+          <span>🖨 避難所シート・病院提示票</span>
+        </button>
+        <button class="menu-item" id="menuItemCheck" onclick="selectMenuView('check')">
+          <span>✅ 備えチェック</span>
+        </button>
+        <button class="menu-item" id="menuItemLinks" onclick="selectMenuView('links')">
+          <span>🔗 手続き・リンク</span>
+        </button>
+
+        <div class="menu-divider"></div>
+        <button class="menu-item" id="menuItemAbout" onclick="selectMenuView('about')">
+          <span>ℹ️ このサービスについて</span>
+        </button>
+        <button class="menu-item" onclick="toggleLarge()">
+          <span id="largeLabel">🔠 文字を大きくする</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       メイン画面：ファミリーポータル（常時主役）
+       ========================================================= -->
+  <div id="portalView">
+    <div class="portal-summary">
+      <div class="stat-box">
+        <div class="stat-num" id="statFamilyNum">0</div>
+        <div class="stat-label">登録ファミリー</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statKarteReady">0</div>
+        <div class="stat-label">緊急カルテ整備済</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statAlertNum">0</div>
+        <div class="stat-label">期限見直し要確認</div>
+      </div>
+    </div>
+
+    <div id="portalAlertBanner" class="alert-banner" style="display:none;"></div>
+
+    <div class="quick-row">
+      <button class="btn-sm btn-soft" style="padding:10px;" onclick="switchView('share')">🖨 避難所シート・病院提示票</button>
+      <button class="btn-sm btn-soft" style="padding:10px;" onclick="switchView('check')">✅ 備えチェック</button>
+    </div>
+
+    <button class="btn-primary" onclick="openPetFormModal(null)">＋ 新しい「うちの子」をポータルに登録する</button>
+
+    <div class="family-list" id="familyList"></div>
+
+    <div class="backup-box">
+      <label>台帳データの引き継ぎ・バックアップ</label>
+      <div style="display:flex; gap:8px; margin-bottom:8px;">
+        <button class="btn-sm btn-soft" onclick="exportBackup()">バックアップを表示</button>
+        <button class="btn-sm btn-soft" onclick="importBackup()">テキストから復元</button>
+      </div>
+      <textarea id="backupText" rows="2" placeholder="バックアップデータをここに表示・貼り付けできます"></textarea>
+      <div class="backup-note" id="storageStatus"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       サブツール①：防災備蓄シミュレーター（メニュー／カードから遷移）
+       ========================================================= -->
+  <div id="simView" style="display:none;">
+    <div class="sub-header-bar">
+      <span class="sub-screen-title">🎒 サブツール：防災備蓄算出</span>
+      <button class="btn-back-portal" onclick="switchView('portal')">← ファミリーポータルへ戻る</button>
+    </div>
+
+    <div class="form-group" style="background:#f1f6f3; padding:11px; border-radius:10px;">
+      <label style="color:var(--primary);">🏡 ポータル登録済みの子から条件を自動反映</label>
+      <select id="simPetSelector" onchange="onSelectSimPet()">
+        <option value="">（新規・未登録の子として手入力で試算する）</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>うちの子のお名前</label>
+      <input type="text" id="petName" placeholder="例：むぎちゃん" value="むぎ">
+    </div>
+
+    <div class="form-group">
+      <label>ペットの種類</label>
+      <select id="species" onchange="updateSubtypeAndUnit()">
+        <option value="dog">犬</option>
+        <option value="cat">猫</option>
+        <option value="bird">鳥</option>
+        <option value="small">小動物</option>
+        <option value="reptile">は虫類</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>種類・体格タイプ</label>
+      <select id="subtype" onchange="applySubtypePreset()"></select>
+    </div>
+
+    <div class="row-2">
+      <div class="form-group">
+        <label id="weightLabel">体重（kg）</label>
+        <input type="number" id="weight" step="0.1" value="5.0" min="0.01">
+      </div>
+      <div class="form-group">
+        <label>生年月日（年齢自動計算）</label>
+        <input type="date" id="birthDate" onchange="renderAgeLabel()">
+        <div class="age-badge" id="ageDisplay"></div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>想定する備蓄日数</label>
+      <select id="days">
+        <option value="7">7日間（最低限の避難・在宅備蓄）</option>
+        <option value="14">14日間（物流停止に備える安心備蓄）</option>
+        <option value="30">30日間（長期在宅・入手困難に備える万全備蓄）</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>医療・食事の特別ケア</label>
+      <div class="checkbox-group">
+        <label><input type="checkbox" id="prescriptionFood"> 療法食・専用フードを食べている（＋7日分の予備を追加）</label>
+        <label><input type="checkbox" id="medication"> 常備薬・サプリがある（＋7日分の予備を追加）</label>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="calculate()">必要な備蓄量を算出する</button>
+
+    <div class="result" id="resultArea">
+      <h2 style="font-size:1.05rem; color:var(--primary);" id="resultTitle"></h2>
+      <div class="res-card">
+        <div class="res-title">💧 飲み水（洗浄・予備含む）</div>
+        <div class="res-val" id="waterRes"></div>
+      </div>
+      <div class="res-card">
+        <div class="res-title">🍚 主食フード・備蓄食目安</div>
+        <div class="res-val" id="foodRes"></div>
+      </div>
+      <div class="res-card">
+        <div class="res-title">🧻 ペットシーツ・衛生シート目安</div>
+        <div class="res-val" id="sheetRes"></div>
+      </div>
+      <div class="res-card" id="medCard" style="display:none; border-left-color:var(--danger);">
+        <div class="res-title">💊 常備薬・療法食の安全ストック</div>
+        <div class="res-val" id="medRes"></div>
+      </div>
+      <div class="nurse-box" id="adviceBox"></div>
+
+      <button class="btn-accent" style="margin-top:10px;" onclick="saveSimToPortal()">🏡 この内容でファミリーポータルへ登録・更新する</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       サブツール②：常備薬・サプリ・備蓄品の期限見直し＆通知センター
+       ========================================================= -->
+  <div id="expiryView" style="display:none;">
+    <div class="sub-header-bar">
+      <span class="sub-screen-title">⏰ サブツール：期限通知・カレンダー</span>
+      <button class="btn-back-portal" onclick="switchView('portal')">← ファミリーポータルへ戻る</button>
+    </div>
+
+    <p style="font-size:0.83rem; color:#666; margin-top:0; line-height:1.45;">
+      常備薬・サプリメント・療法食・防災用フードや水の期限を登録すると、見直し時期を自動判定します。「📅 カレンダー通知」を押すとスマホやPCの標準カレンダーに事前通知を登録できます。
+    </p>
+
+    <div style="background:#f5f8f6; border:1px solid #dfe7e2; border-radius:12px; padding:13px; margin-bottom:16px;">
+      <div style="font-weight:bold; font-size:0.9rem; color:var(--primary); margin-bottom:10px;">＋ 新しい期限アイテムを登録</div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>対象のうちの子</label>
+          <select id="expPetId"></select>
+        </div>
+        <div class="form-group">
+          <label>カテゴリ</label>
+          <select id="expCategory">
+            <option value="常備薬">💊 常備薬・処方薬</option>
+            <option value="サプリメント">🌿 サプリメント</option>
+            <option value="療法食・フード">🍚 療法食・主食フード</option>
+            <option value="防災備蓄（水・用品）">🎒 防災備蓄（水・シート等）</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>品名・お薬名</label>
+        <input type="text" id="expItemName" placeholder="例：心臓のお薬（朝晩用）／フィラリア予防薬／備蓄用2L水">
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>使用期限・賞味期限</label>
+          <input type="date" id="expDueDate">
+        </div>
+        <div class="form-group">
+          <label>見直し通知のタイミング</label>
+          <select id="expRemindDays">
+            <option value="7">期限の7日前</option>
+            <option value="14" selected>期限の14日前（推奨）</option>
+            <option value="30">期限の30日前（病院処方向け）</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>メモ（残量・購入先・病院処方など）</label>
+        <input type="text" id="expMemo" placeholder="例：残り10日分になったら〇〇動物病院で再処方">
+      </div>
+      <button class="btn-primary" onclick="addExpiryItem()">期限リストに追加する</button>
+    </div>
+
+    <div id="derivedAlerts"></div>
+    <div id="expiryList"></div>
+  </div>
+
+  <!-- =========================================================
+       追加ビュー①：提示票・出力（避難所受付票／病院提示サマリー／迷子ポスター）
+       ========================================================= -->
+  <div id="shareView" style="display:none;">
+    <div class="sub-header-bar">
+      <span class="sub-screen-title">🖨 提示票・出力</span>
+      <button class="btn-back-portal" onclick="switchView('portal')">← ファミリーポータルへ戻る</button>
+    </div>
+    <p class="note-small" style="margin-top:0;">避難所や動物病院で「見せる・渡す」ための票を作ります。<strong>載せる項目は飼い主さんが選べます</strong>。内容は飼い主の申告にもとづくもので、診断や治療の指示ではありません。</p>
+
+    <div class="form-group">
+      <label>票の種類</label>
+      <select id="shType" onchange="onShareTypeChange()">
+        <option value="shelter">🏫 避難所用 ペット情報シート（記入の手助け）</option>
+        <option value="hospital">🏥 動物病院 提示用サマリー</option>
+        <option value="lost">🔍 迷子ポスター</option>
+      </select>
+    </div>
+
+    <div class="form-group" id="shTplWrap">
+      <label>様式の並び（自治体の公開様式を参考）</label>
+      <select id="shTemplate" onchange="onShareTypeChange()">
+        <option value="standard">うちの子 標準（まとめて1枚）</option>
+        <option value="saitama">埼玉県の参考様式の項目に合わせる</option>
+        <option value="osaka">大阪市の様式の項目に合わせる</option>
+      </select>
+      <div class="note-small" id="shTplNote" style="margin-top:4px;"></div>
+    </div>
+
+    <div class="form-group">
+      <label>対象のうちの子</label>
+      <div class="checkbox-group" id="sharePets"></div>
+    </div>
+
+    <div class="form-group">
+      <label>票に載せる項目（見せたくない項目はチェックを外す）</label>
+      <div class="checkbox-group">
+        <label><input type="checkbox" id="shOptOwnerName" checked> 飼い主のお名前</label>
+        <label><input type="checkbox" id="shOptAddr" checked> 飼い主の住所（避難前）</label>
+        <label><input type="checkbox" id="shOptOwnerTel" checked> 飼い主の電話番号</label>
+        <label><input type="checkbox" id="shOptSub" checked> 第2連絡先</label>
+        <label><input type="checkbox" id="shOptChip" checked> マイクロチップ番号</label>
+        <label><input type="checkbox" id="shOptHospital" checked> かかりつけ病院・診察券番号</label>
+        <label><input type="checkbox" id="shOptMed" checked> アレルギー・投薬・療法食</label>
+        <label><input type="checkbox" id="shOptPers" checked> 性格・注意点</label>
+        <label><input type="checkbox" id="shOptBoard" checked> 避難のかたち・預け先</label>
+        <label><input type="checkbox" id="shOptIns"> ペット保険</label>
+      </div>
+    </div>
+
+    <div id="shLostFields" style="display:none;">
+      <div class="row-2">
+        <div class="form-group">
+          <label>いなくなった日</label>
+          <input type="date" id="shLostDate">
+        </div>
+        <div class="form-group">
+          <label>いなくなった場所</label>
+          <input type="text" id="shLostPlace" placeholder="例：〇〇公園の近く">
+        </div>
+      </div>
+      <p class="note-small" style="margin-top:-4px;">ポスターには「迷子になった時の特徴」（台帳で入力）と、上で選んだ連絡先が載ります。</p>
+    </div>
+
+    <button class="btn-primary" onclick="generateShareSheet()">票を作成する</button>
+
+    <div id="shareActions" style="display:none; gap:8px; margin-top:10px; flex-wrap:wrap;">
+      <button class="btn-sm btn-green" onclick="printShareSheet()">🖨 印刷／PDFで保存</button>
+      <button class="btn-sm btn-soft" onclick="copyShareText()">📋 文字をコピー</button>
+    </div>
+    <div class="note-small" id="shareNote" style="margin-top:6px;"></div>
+    <div id="sharePreview" style="margin-top:14px;"></div>
+  </div>
+
+  <!-- =========================================================
+       追加ビュー②：備えチェック（環境省ガイドラインの考え方に沿った自己診断）
+       ========================================================= -->
+  <div id="checkView" style="display:none;">
+    <div class="sub-header-bar">
+      <span class="sub-screen-title">✅ 備えチェック</span>
+      <button class="btn-back-portal" onclick="switchView('portal')">← ファミリーポータルへ戻る</button>
+    </div>
+    <div class="card-soft">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>うちの備えスコア</strong>
+        <span id="chkScore" style="font-weight:bold; color:var(--primary);"></span>
+      </div>
+      <div class="progress"><div id="chkBar"></div></div>
+      <div class="note-small" id="chkMsg"></div>
+    </div>
+    <div id="chkList"></div>
+    <div class="card-soft" style="margin-top:14px;">
+      <div style="font-weight:bold; color:var(--primary); margin-bottom:4px;">「同行避難」について</div>
+      <div class="note-small">同行避難は「ペットと一緒に安全な場所へ避難する行動」を指し、避難所で人とペットが同じ空間で過ごせることを意味しません。過ごし方は避難所ごとのルールに従います。自宅が安全で世話に戻れる場合は、避難所へ連れて行かない選択もあります。</div>
+    </div>
+    <p class="note-small">チェック項目は、自治体や環境省が公開している飼い主向けの備えの案内を参考に整理した目安です。お住まいの自治体の最新の案内もあわせてご確認ください。</p>
+  </div>
+
+  <!-- =========================================================
+       追加ビュー③：手続き・リンク
+       ========================================================= -->
+  <div id="linksView" style="display:none;">
+    <div class="sub-header-bar">
+      <span class="sub-screen-title">🔗 手続き・リンク</span>
+      <button class="btn-back-portal" onclick="switchView('portal')">← ファミリーポータルへ戻る</button>
+    </div>
+    <p class="note-small" style="margin-top:0;">手続きの窓口や受け入れ方針は自治体ごとに違います。お住まいの市区町村名を入れると、検索ページへのリンクを作ります（ボタンを押した時だけ外部サイトが開き、入力内容がこのアプリから送られることはありません）。</p>
+    <div class="form-group">
+      <label>お住まいの市区町村</label>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="linkMuni" placeholder="例：名古屋市" oninput="renderLinkButtons()">
+      </div>
+    </div>
+    <div id="linkBtns"></div>
+
+    <div class="h-sub">国の案内</div>
+    <a class="link-btn" href="https://www.env.go.jp/nature/dobutsu/aigo/pickup/chip.html" target="_blank" rel="noopener noreferrer">環境省：犬と猫のマイクロチップ情報登録<small>装着・登録・変更登録の説明ページ</small></a>
+    <a class="link-btn" href="https://www.env.go.jp/content/000404457.pdf" target="_blank" rel="noopener noreferrer">環境省：人とペットの災害対策ガイドライン（PDF）<small>飼い主の備え・自治体の受け入れ体制の考え方</small></a>
+
+    <div class="h-sub">うちの子が迷子になったら（一般的な流れ）</div>
+    <ol class="ul-tight">
+      <li>最寄りの保健所・動物愛護センター・動物管理センターに連絡する（電話や電子届出に対応する自治体があります）</li>
+      <li>最寄りの警察に遺失物として届け出る（落とし物として保護されている場合があります）</li>
+      <li>マイクロチップを登録している場合は、登録先にも連絡する</li>
+      <li>台帳から「迷子ポスター」を作って掲示・共有する</li>
+    </ol>
+    <button class="btn-sm btn-soft" onclick="presetLostPoster()">🔍 迷子ポスターを作る</button>
+    <p class="note-small">自治体によって、届出が他の自治体や警察に共有されない場合があります。それぞれの窓口に届け出てください。</p>
+
+    <div class="h-sub">マイクロチップを装着している犬の登録について</div>
+    <p class="note-small">マイクロチップ情報を指定登録機関に登録すると、自治体の犬の登録手続きが済んだものとして扱われる仕組み（狂犬病予防法の特例）があります。ただし、参加している自治体や、注射済票の手続きなどは自治体ごとに異なります。上の検索リンクで、お住まいの自治体の案内を確認してください。</p>
+  </div>
+
+  <!-- =========================================================
+       追加ビュー④：このサービスについて（信頼情報・データの扱い・改善点）
+       ========================================================= -->
+  <div id="aboutView" style="display:none;">
+    <div class="sub-header-bar">
+      <span class="sub-screen-title">ℹ️ このサービスについて</span>
+      <button class="btn-back-portal" onclick="switchView('portal')">← ファミリーポータルへ戻る</button>
+    </div>
+
+    <div class="h-sub" style="margin-top:4px;">運営者情報</div>
+    <div class="todo-box">
+      <span class="todo">【要記入】</span> 行政・医療機関と話を進める際、最初に確認される項目です。
+      <table class="tbl" style="margin-bottom:0;">
+        <tr><th>運営者（個人・法人名）</th><td class="todo">【要記入】</td></tr>
+        <tr><th>責任者</th><td class="todo">【要記入】</td></tr>
+        <tr><th>問い合わせ先</th><td class="todo">【要記入】</td></tr>
+        <tr><th>利用料金</th><td class="todo">【要記入】（無料／有料、広告やデータ利用の有無）</td></tr>
+      </table>
+    </div>
+
+    <div class="h-sub">監修</div>
+    <div class="todo-box">
+      <span class="todo">【要記入】</span> 「愛玩動物看護師監修」と示す場合は、誰がどこまで確認したかを明記すると信頼されやすくなります。
+      <table class="tbl" style="margin-bottom:0;">
+        <tr><th>監修者の氏名・所属</th><td class="todo">【要記入】</td></tr>
+        <tr><th>資格・登録</th><td class="todo">【要記入】（愛玩動物看護師免許など）</td></tr>
+        <tr><th>監修した範囲</th><td class="todo">【要記入】（例：備蓄量の算出式、ワンポイント助言の文面）</td></tr>
+        <tr><th>最終確認日</th><td class="todo">【要記入】</td></tr>
+      </table>
+    </div>
+
+    <div class="h-sub">データの扱い（プライバシー）</div>
+    <ul class="ul-tight">
+      <li><strong>保存場所：</strong>登録した内容は、この端末のブラウザ内にだけ保存されます。サーバーへは送信しません。</li>
+      <li><strong>QRコード：</strong>端末の中で作成します。外部のQR作成サービスは使いません。</li>
+      <li><strong>外部へ開くもの：</strong>「手続き・リンク」のボタンを押した時に、検索ページなどが開きます。</li>
+      <li><strong>票の出力：</strong>印刷やコピーをした内容は、飼い主さんが選んだ相手に渡るものです。載せる項目は出力のたびに選べます。</li>
+      <li><strong>端末を変える時・消えた時に備えて：</strong>下の「データ管理」からバックアップを控えられます。</li>
+    </ul>
+    <p class="note-small"><span class="todo" style="color:#b45309; font-weight:bold;">【要確認】</span> 正式なプライバシーポリシー（利用目的、保存期間、お問い合わせ先、漏えい時の対応など）は、運営者が文面を用意して公開してください。個人情報保護法などの扱いは、専門家に確認することをおすすめします。</p>
+
+    <div class="h-sub">免責</div>
+    <p class="note-small">このサービスは、飼い主の自己管理と備えを助ける道具です。病気の診断や治療の判断をするものではありません。体調の異変や薬のことは、かかりつけの動物病院に相談してください。備蓄量は目安です。</p>
+
+    <div class="h-sub">データ管理</div>
+    <div class="card-soft">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-sm btn-soft" onclick="exportCsv()">📄 台帳をCSVで書き出す</button>
+        <button class="btn-sm btn-soft" onclick="exportBackupFromAbout()">💾 バックアップを表示</button>
+        <button class="btn-sm btn-del" id="btnWipe" onclick="wipeAllData()">🗑 全データを削除</button>
+      </div>
+      <textarea id="aboutText" rows="3" style="margin-top:8px;" placeholder="書き出した内容がここに表示されます（コピーして保存できます）"></textarea>
+      <div class="note-small" id="aboutDataNote">CSVには飼い主の氏名・電話番号などの個人情報が含まれます。取り扱いにご注意ください。</div>
+    </div>
+
+    <div class="h-sub">この改善版で追加・変更した点</div>
+    <table class="tbl">
+      <tr><th>避難所用 ペット情報シート</th><td>世帯の頭数・種類・ワクチン・投薬・連絡先を1枚にまとめ、印刷とQRで渡せる。載せる項目は選べる。避難所に様式がある場合は、その様式へ書き写す時の手助けになる（正式な受付票ではない）。</td></tr>
+      <tr><th>様式の切り替え</th><td>自治体が公開している様式（埼玉県・大阪市）の項目に合わせた並びで出力できる。同じ台帳データから、並びだけを替える作りなので、他の自治体の様式も追加しやすい。将来の共通化に向けた土台。</td></tr>
+      <tr><th>病院 提示用サマリー</th><td>投薬・療法食・アレルギー・ワクチン・保険を「飼い主申告」として1枚に。救急時に今飲んでいる薬を答えやすくする。</td></tr>
+      <tr><th>迷子ポスター</th><td>台帳の写真・特徴・連絡先から作成。</td></tr>
+      <tr><th>備えチェック</th><td>身元表示、備蓄、避難先、預け先などを点検。種類によって増える項目あり。</td></tr>
+      <tr><th>手続き・リンク</th><td>自治体の犬の登録・注射済票・避難所の受け入れ方針などを探すリンク、迷子の連絡の流れ。</td></tr>
+      <tr><th>台帳の項目追加</th><td>品種、性別・手術、避難前の住所、ノミ・ダニ予防、マイクロチップ登録状況、鑑札・注射済票番号、ワクチン接種日、保険、避難のかたち、預け先、迷子用の特徴。（自治体の公開様式に共通して出てくる項目を優先）</td></tr>
+      <tr><th>ワクチン期限の自動表示</th><td>接種日から1年後を目安に、期限通知センターに自動で表示。</td></tr>
+      <tr><th>CSVの書き出し</th><td>台帳をCSVで書き出し。病院や他のシステムに渡す形の土台。</td></tr>
+      <tr><th>QRを端末内で作成</th><td>元のコードはQR作成のために、名前・電話番号などを外部のQR作成サービスへ送っていました。ライブラリを同梱し、端末内で作るよう変更。圏外でも表示できる説明どおりの動作になる。</td></tr>
+      <tr><th>信頼情報の画面</th><td>運営者・監修者・データの扱い・免責を載せる場所を用意。</td></tr>
+      <tr><th>文字サイズ切り替え</th><td>メニューから文字を大きくできる。</td></tr>
+    </table>
+
+    <div class="h-sub">次の段階（行政・病院との連携が必要なもの）</div>
+    <ul class="ul-tight">
+      <li>動物病院が発行する接種証明のQRを取り込み、「病院確認済み」と表示する</li>
+      <li>電子カルテとの連携（まずはCSV／JSONの受け渡し形式を病院と相談）</li>
+      <li>自治体の様式の収集と比較（共通項目の整理）、そして避難所運営者向けの受付集計画面（訓練での実証から）</li>
+      <li>地域ごとの頭数・備蓄日数の匿名統計（本人同意と匿名加工が前提）</li>
+      <li>自治体ごとの避難所のペット受け入れ方針の表示（既存の整備済みデータとの連携を検討）</li>
+      <li>家族間でのデータ共有（サーバーが必要になるため、データの預かり方針を決めてから）</li>
+    </ul>
+    <p class="note-small">※このページは改善案を示す試作版です。実在するサービスの正式な表示ではありません。</p>
+  </div>
+</div>
+
+<!-- =========================================================
+     モーダル：うちの子台帳 登録・編集（基本情報＋医療カルテ＋緊急連絡先）
+     ========================================================= -->
+<div class="modal-backdrop" id="petFormModal">
+  <div class="modal-box">
+    <h3 class="modal-title" id="petFormModalTitle">🏡 うちの子台帳の登録・編集</h3>
+
+    <div class="section-divider">🐾 1. 基本プロフィール（戸籍・個体情報）</div>
+    <div class="form-group">
+      <label>うちの子のお名前 *</label>
+      <input type="text" id="mPetName" placeholder="例：むぎ">
+    </div>
+    <div class="form-group">
+      <label>ペットの種類</label>
+      <select id="mSpecies" onchange="updateModalSubtype(false)">
+        <option value="dog">犬</option>
+        <option value="cat">猫</option>
+        <option value="bird">鳥</option>
+        <option value="small">小動物</option>
+        <option value="reptile">は虫類</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>種類・体格タイプ</label>
+      <select id="mSubtype" onchange="applyModalPreset()"></select>
+    </div>
+    <div class="row-2">
+      <div class="form-group">
+        <label id="mWeightLabel">体重（kg）</label>
+        <input type="number" id="mWeight" step="0.1" value="5.0" min="0.01">
+      </div>
+      <div class="form-group">
+        <label>生年月日（年齢自動計算）</label>
+        <input type="date" id="mBirthDate" onchange="renderModalAge()">
+        <div class="age-badge" id="mAgeDisplay"></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>想定する備蓄日数（デフォルト設定）</label>
+      <select id="mDays">
+        <option value="7">7日間</option>
+        <option value="14">14日間</option>
+        <option value="30">30日間</option>
+      </select>
+    </div>
+    <div class="checkbox-group">
+      <label><input type="checkbox" id="mPrescriptionFood"> 療法食・専用フードを食べている</label>
+      <label><input type="checkbox" id="mMedication"> 常備薬・サプリがある</label>
+    </div>
+
+    <div class="section-divider">🏥 2. 医療カルテ・個体識別（マイクロチップ・病院）</div>
+    <div class="form-group">
+      <label>マイクロチップ番号（15桁など）</label>
+      <input type="text" id="mChipNo" placeholder="例：392145000123456">
+    </div>
+    <div class="form-group">
+      <label>かかりつけ動物病院名</label>
+      <input type="text" id="mHospitalName" placeholder="例：〇〇どうぶつ病院">
+    </div>
+    <div class="row-2">
+      <div class="form-group">
+        <label>病院の診察券番号</label>
+        <input type="text" id="mTicketNo" placeholder="例：A-1042">
+      </div>
+      <div class="form-group">
+        <label>病院の電話番号</label>
+        <input type="text" id="mHospitalTel" placeholder="例：03-xxxx-xxxx">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>アレルギー・投薬メモ</label>
+      <textarea id="mMedMemo" rows="2" placeholder="例：鶏肉アレルギーあり／朝晩に心臓の薬1錠ずつ"></textarea>
+    </div>
+    <div class="form-group">
+      <label>性格・注意点（怖がり・噛み癖・保定方法など）</label>
+      <textarea id="mPersonality" rows="2" placeholder="例：初対面の人や大きな音で怖がり／保定時に噛み癖あり・洗濯ネット推奨"></textarea>
+    </div>
+
+    <div class="section-divider">📞 3. 飼い主・緊急連絡先（家族のもとへ戻るため）</div>
+    <div class="row-2">
+      <div class="form-group">
+        <label>飼い主のお名前</label>
+        <input type="text" id="mOwnerName" placeholder="例：宮本 環">
+      </div>
+      <div class="form-group">
+        <label>飼い主の電話番号</label>
+        <input type="text" id="mOwnerTel" placeholder="例：090-xxxx-xxxx">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>第2連絡先（ご家族・ご友人など）</label>
+      <input type="text" id="mSubContact" placeholder="例：母（宮本） 080-xxxx-xxxx">
+    </div>
+    <div class="form-group">
+      <label>緊急時の預け先・同行避難メモ</label>
+      <textarea id="mShelterMemo" rows="2" placeholder="例：飼い主と連絡がつかない場合は〇〇動物病院または第2連絡先へ連絡希望"></textarea>
+    </div>
+
+    <div class="section-divider">📑 4. 手続き・ワクチン・避難計画 <span class="tag-new">追加</span></div>
+    <div class="row-2">
+      <div class="form-group">
+        <label>品種</label>
+        <input type="text" id="mBreed" placeholder="例：雑種／トイ・プードル">
+      </div>
+      <div class="form-group">
+        <label>性別・手術</label>
+        <select id="mSex">
+          <option value="">未記入</option>
+          <option value="m">オス</option>
+          <option value="mc">オス（去勢済）</option>
+          <option value="f">メス</option>
+          <option value="fs">メス（避妊手術済）</option>
+          <option value="u">不明</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>飼い主の住所（避難前の住所）</label>
+      <input type="text" id="mOwnerAddr" placeholder="例：〇〇市△△町1-2-3">
+    </div>
+    <div class="form-group">
+      <label>ノミ・ダニ予防（最終日・薬名）</label>
+      <input type="text" id="mFleaTick" placeholder="例：2026-11-05 〇〇（月1回）">
+    </div>
+    <div class="form-group">
+      <label>マイクロチップの登録状況</label>
+      <select id="mChipReg">
+        <option value="">未確認</option>
+        <option value="env">環境省の指定登録機関に登録済み（変更登録も済）</option>
+        <option value="none">装着済みだが未登録・変更登録がまだ</option>
+        <option value="nochip">マイクロチップは未装着</option>
+      </select>
+    </div>
+    <div class="row-2">
+      <div class="form-group">
+        <label>狂犬病予防注射の接種日（犬）</label>
+        <input type="date" id="mRabiesDate">
+      </div>
+      <div class="form-group">
+        <label>混合ワクチンの接種日</label>
+        <input type="date" id="mVaccineDate">
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="form-group">
+        <label>鑑札番号（犬）</label>
+        <input type="text" id="mTagNo" placeholder="例：第12345号">
+      </div>
+      <div class="form-group">
+        <label>注射済票の番号（犬）</label>
+        <input type="text" id="mSealNo" placeholder="例：A-67890">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>登録している市区町村</label>
+      <input type="text" id="mMuni" placeholder="例：〇〇市">
+    </div>
+    <div class="form-group">
+      <label>ペット保険（会社名・証券番号など）</label>
+      <input type="text" id="mInsurance" placeholder="例：〇〇保険 証券番号 123456">
+    </div>
+    <div class="form-group">
+      <label>病院が使えない時の連絡先・代わりの病院</label>
+      <textarea id="mHospDisaster" rows="2" placeholder="例：夜間救急は〇〇動物救急センター／かかりつけが休診の時は△△動物病院"></textarea>
+    </div>
+    <div class="row-2">
+      <div class="form-group">
+        <label>想定している避難のかたち</label>
+        <select id="mEvacType">
+          <option value="">未定</option>
+          <option value="carry">同行避難（避難所へ）</option>
+          <option value="home">在宅避難（自宅が安全な場合）</option>
+          <option value="car">車中避難</option>
+          <option value="board">預け先へ</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>預け先（親戚・友人など）</label>
+        <input type="text" id="mBoardPlace" placeholder="例：妹宅（〇〇市）">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>迷子になった時の特徴（毛色・模様・首輪・しっぽなど）</label>
+      <textarea id="mFeatures" rows="2" placeholder="例：茶と白のぶち／赤い首輪／しっぽの先が曲がっている"></textarea>
+    </div>
+
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button class="btn-primary" style="flex:1;" onclick="savePetModal()">ポータルに保存する</button>
+      <button class="btn-del" style="padding:12px 16px; border-radius:10px; font-weight:bold; border:none; cursor:pointer;" onclick="closePetFormModal()">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     全画面 緊急時身分証カード（オフライン画像保存＆QRコード）
+     ========================================================= -->
+<div class="idcard-overlay" id="idCardOverlay">
+  <div class="idcard-topbar">
+    <span style="font-size:0.9rem; font-weight:bold;">🆘 緊急時 うちの子身分証カード</span>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-sm btn-orange" onclick="downloadIdCardImage()">📥 画像として保存</button>
+      <button class="btn-sm btn-blue" onclick="goShareFromCard()">🖨 提示票・迷子</button>
+      <button class="btn-sm" style="background:#fff; color:#1d2b24;" onclick="closeIdCard()">✕ 閉じる</button>
+    </div>
+  </div>
+  <div class="idcard-sheet" id="idCardContent"></div>
+</div>
+
+<input type="file" id="photoFileInput" accept="image/*" style="display:none;" onchange="handlePhotoSelected(event)">
+<div class="toast" id="toast"></div>
+
+<script>
+/* QR Code Generator (MIT License, Kazuhiko Arase) — 端末内でQRを作るために同梱 */
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+</script>
+<script>
+const FAMILY_STORAGE_KEY = "uchinoko_family_portal_v2";
+const LEGACY_STORAGE_KEY = "uchinoko_bousai_family_v1";
+const EXPIRY_STORAGE_KEY = "uchinoko_expiry_items_v1";
+
+let memoryFamilyList = [];
+let memoryExpiryList = [];
+let isStorageAvailable = true;
+let uploadingPetId = null;
+let editingPetId = null;
+let viewingIdCardPetId = null;
+let currentViewName = "portal";
+
+const subtypeOptions = {
+  dog: [
+    { value: "small_dog", label: "小型犬 体重3kg~8kg（ミニチュアダックスフンド、トイプードルなど）", defaultVal: 5.0, step: 0.1 },
+    { value: "medium_dog", label: "中型犬 体重8kg~18kg（ミニチュアシュナウザー、フレンチブルドッグなど）", defaultVal: 12.0, step: 0.1 },
+    { value: "large_dog", label: "大型犬 体重25kg~45kg（グレートピレニーズ、ゴールデンレトリバーなど）", defaultVal: 32.0, step: 0.1 }
+  ],
+  cat: [
+    { value: "small_cat", label: "小型猫 体重2.5kg~4kg（シンガプーラ、マンチカンなど）", defaultVal: 3.2, step: 0.1 },
+    { value: "medium_cat", label: "中型猫 体重4kg~6kg（雑種、スコティッシュフォールド、アメリカンショートヘアなど）", defaultVal: 4.8, step: 0.1 },
+    { value: "large_cat", label: "大型猫 体重6kg~10kg（メインクーン、ノルウェージャンフォレストキャット、ラグドールなど）", defaultVal: 7.5, step: 0.1 }
+  ],
+  bird: [
+    { value: "finch_buncho", label: "小型鳥 体重25g~40g（ブンチョウ、セキセイインコなど / 1羽）", defaultVal: 1, step: 1 },
+    { value: "medium_bird", label: "中型鳥 体重80g~150g（オカメインコ、コザクラインコなど / 1羽）", defaultVal: 1, step: 1 },
+    { value: "large_bird", label: "大型鳥 体重350g~550g（ヨウム、タイハクオウムなど / 1羽）", defaultVal: 1, step: 1 }
+  ],
+  small: [
+    { value: "rabbit", label: "うさぎ 体重1.2kg~2.5kg（ネザーランドドワーフ、ホーランドロップなど）", defaultVal: 1.6, step: 0.1 },
+    { value: "hamster", label: "ハムスター 体重0.03kg~0.2kg（ゴールデン、ジャンガリアンなど）", defaultVal: 0.12, step: 0.01 },
+    { value: "guinea_pig", label: "モルモット 体重0.7kg~1.2kg（イングリッシュ、スキニーなど）", defaultVal: 0.9, step: 0.05 },
+    { value: "chinchilla", label: "チンチラ 体重0.4kg~0.8kg", defaultVal: 0.55, step: 0.05 },
+    { value: "degu", label: "デグー 体重0.15kg~0.3kg", defaultVal: 0.22, step: 0.01 },
+    { value: "marmot", label: "マーモット 体重3.0kg~6.0kg", defaultVal: 4.0, step: 0.1 }
+  ],
+  reptile: [
+    { value: "lizard", label: "トカゲ類（ヒョウモントカゲモドキ、フトアゴヒゲトカゲなど）", defaultVal: 0.25, step: 0.05 },
+    { value: "snake", label: "ヘビ類（ボールパイソン、コーンスネークなど）", defaultVal: 0.8, step: 0.05 }
+  ]
+};
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2600);
+}
+
+function toggleMenu(event) {
+  event.stopPropagation();
+  document.getElementById('menuDropdown').classList.toggle('open');
+}
+
+function closeMenu() {
+  const dd = document.getElementById('menuDropdown');
+  if (dd) dd.classList.remove('open');
+}
+
+document.addEventListener('click', (e) => {
+  const wrap = document.getElementById('menuWrap');
+  if (wrap && !wrap.contains(e.target)) closeMenu();
+});
+
+function selectMenuView(action) {
+  closeMenu();
+  if (action === 'register') {
+    switchView('portal');
+    openPetFormModal(null);
+    return;
+  }
+  switchView(action);
+}
+
+function switchView(viewName) {
+  currentViewName = viewName;
+  document.getElementById('portalView').style.display = viewName === 'portal' ? 'block' : 'none';
+  document.getElementById('simView').style.display = viewName === 'sim' ? 'block' : 'none';
+  document.getElementById('expiryView').style.display = viewName === 'expiry' ? 'block' : 'none';
+
+  document.getElementById('menuItemPortal').classList.toggle('active-item', viewName === 'portal');
+  document.getElementById('menuItemSim').classList.toggle('active-item', viewName === 'sim');
+  document.getElementById('menuItemExpiry').classList.toggle('active-item', viewName === 'expiry');
+
+  if (viewName === 'portal') renderPortal();
+  if (viewName === 'sim') populateSimPetSelector();
+  if (viewName === 'expiry') renderExpiryView();
+}
+
+function calcAgeText(birthDateStr) {
+  if (!birthDateStr) return "";
+  const birth = new Date(birthDateStr + "T00:00:00");
+  if (isNaN(birth.getTime())) return "";
+  const now = new Date();
+  if (birth > now) return "（未来の日付です）";
+  let years = now.getFullYear() - birth.getFullYear();
+  let months = now.getMonth() - birth.getMonth();
+  if (now.getDate() < birth.getDate()) months -= 1;
+  if (months < 0) { years -= 1; months += 12; }
+  if (years <= 0) return `${Math.max(0, months)}ヶ月`;
+  return `${years}歳${months}ヶ月`;
+}
+
+/* =========================================================
+   ストレージ管理
+   ========================================================= */
+function getFamilyList() {
+  try {
+    let raw = window.localStorage.getItem(FAMILY_STORAGE_KEY);
+    if (!raw) {
+      const legacy = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (legacy) {
+        window.localStorage.setItem(FAMILY_STORAGE_KEY, legacy);
+        raw = legacy;
+      }
+    }
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        memoryFamilyList = parsed;
+        return parsed;
+      }
+    }
+    return memoryFamilyList.slice();
+  } catch (e) {
+    isStorageAvailable = false;
+    return memoryFamilyList.slice();
+  }
+}
+
+function setFamilyList(list) {
+  memoryFamilyList = Array.isArray(list) ? list.slice() : [];
+  try {
+    window.localStorage.setItem(FAMILY_STORAGE_KEY, JSON.stringify(memoryFamilyList));
+    isStorageAvailable = true;
+  } catch (e) {
+    isStorageAvailable = false;
+  }
+  refreshHeaderBadges();
+}
+
+function getExpiryList() {
+  try {
+    const raw = window.localStorage.getItem(EXPIRY_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        memoryExpiryList = parsed;
+        return parsed;
+      }
+    }
+    return memoryExpiryList.slice();
+  } catch (e) {
+    return memoryExpiryList.slice();
+  }
+}
+
+function setExpiryList(list) {
+  memoryExpiryList = Array.isArray(list) ? list.slice() : [];
+  try {
+    window.localStorage.setItem(EXPIRY_STORAGE_KEY, JSON.stringify(memoryExpiryList));
+  } catch (e) {}
+  refreshHeaderBadges();
+}
+
+function getDaysUntil(dateStr) {
+  if (!dateStr) return 999;
+  const target = new Date(dateStr + "T00:00:00");
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((target - today) / (1000 * 60 * 60 * 24));
+}
+
+function countUrgentAlerts() {
+  const list = getExpiryList();
+  return list.filter(item => {
+    const diff = getDaysUntil(item.dueDate);
+    const threshold = parseInt(item.remindDays || "14", 10);
+    return diff <= threshold;
+  }).length;
+}
+
+function refreshHeaderBadges() {
+  const famCount = getFamilyList().length;
+  const urgentCount = countUrgentAlerts();
+  document.getElementById('menuFamilyCount').textContent = `${famCount}頭/羽`;
+
+  const dot = document.getElementById('menuAlertDot');
+  const expBadge = document.getElementById('menuExpiryBadge');
+  if (urgentCount > 0) {
+    dot.textContent = urgentCount;
+    dot.style.display = 'inline-block';
+    expBadge.textContent = urgentCount;
+    expBadge.style.display = 'inline-block';
+  } else {
+    dot.style.display = 'none';
+    expBadge.style.display = 'none';
+  }
+}
+
+/* =========================================================
+   メイン画面：ファミリーポータル描画＆モーダル編集
+   ========================================================= */
+function renderPortal() {
+  const list = getFamilyList();
+  const urgentCount = countUrgentAlerts();
+  refreshHeaderBadges();
+
+  const readyCount = list.filter(x => x.chipNo || x.hospitalName || x.ownerTel).length;
+  document.getElementById('statFamilyNum').textContent = `${list.length}頭/羽`;
+  document.getElementById('statKarteReady').textContent = `${readyCount}件`;
+  const alertStat = document.getElementById('statAlertNum');
+  alertStat.textContent = `${urgentCount}件`;
+  alertStat.classList.toggle('warn', urgentCount > 0);
+
+  const banner = document.getElementById('portalAlertBanner');
+  if (urgentCount > 0) {
+    banner.style.display = 'block';
+    banner.innerHTML = `⏰ <strong>常備薬・サプリ・備蓄品の見直し時期が近づいているアイテムが ${urgentCount}件 あります！</strong><br><button class="btn-sm btn-orange" style="margin-top:6px;" onclick="switchView('expiry')">期限通知センターで確認する →</button>`;
+  } else {
+    banner.style.display = 'none';
+  }
+
+  const st = document.getElementById('storageStatus');
+  st.textContent = isStorageAvailable
+    ? "※ブラウザに自動保存されます。端末移行や万が一の消去に備えるときは「バックアップを表示」から控えておけます。"
+    : "※現在のブラウザ環境では自動保存が制限されているため、バックアップテキストでの保存をおすすめします。";
+
+  const container = document.getElementById('familyList');
+  if (list.length === 0) {
+    container.innerHTML = `<div class="empty-state">まだ「うちの子」がポータルに登録されていません。<br>上の「＋ 新しいうちの子をポータルに登録する」から、大切な家族の台帳を作ってみよう！</div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(item => {
+    const unit = item.species === 'bird' ? `${item.weight}羽` : `${item.weight}kg`;
+    const ageStr = item.birthDate ? `${calcAgeText(item.birthDate)}（${item.birthDate}）` : "生年月日未登録";
+    const photoHtml = item.photoData
+      ? `<img src="${item.photoData}" alt="${escapeHtml(item.name)}">`
+      : `<div class="pet-photo-placeholder">📷<br>写真登録</div>`;
+
+    const tags = [];
+    if (item.prescriptionFood) tags.push(`<span class="mini-tag warn">療法食・専用食</span>`);
+    if (item.medication) tags.push(`<span class="mini-tag warn">常備薬・サプリ</span>`);
+    if (item.chipNo) tags.push(`<span class="mini-tag">MC登録済</span>`);
+    if (item.hospitalName) tags.push(`<span class="mini-tag">🏥 ${escapeHtml(item.hospitalName)}</span>`);
+    if (item.ownerTel) tags.push(`<span class="mini-tag">📞 緊急連絡先済</span>`);
+
+    return `
+      <div class="family-card">
+        <div class="family-top">
+          <div class="pet-photo-wrap" title="タップして写真変更" onclick="triggerPhotoUpload('${escapeHtml(item.id)}')">${photoHtml}</div>
+          <div class="family-body">
+            <div class="family-header">
+              <span class="family-name">🐾 ${escapeHtml(item.name)}</span>
+              <span style="font-size:0.72rem; color:#888;">更新:${escapeHtml(item.updatedAt || "")}</span>
+            </div>
+            <div class="family-meta">
+              <div>${escapeHtml(item.subtypeLabel || "")}</div>
+              <div>体格：<strong>${escapeHtml(unit)}</strong> ／ 年齢：<strong>${escapeHtml(ageStr)}</strong></div>
+            </div>
+            ${tags.length > 0 ? `<div class="tag-row">${tags.join("")}</div>` : ""}
+          </div>
+        </div>
+        <div class="family-actions">
+          <button class="btn-sm btn-red" onclick="openIdCard('${escapeHtml(item.id)}')">🆘 緊急時身分証</button>
+          <button class="btn-sm btn-soft" onclick="openPetFormModal('${escapeHtml(item.id)}')">📝 台帳・カルテ編集</button>
+          <button class="btn-sm btn-green" onclick="jumpToSimForPet('${escapeHtml(item.id)}')">🎒 備蓄算出</button>
+          <button class="btn-sm btn-blue" onclick="jumpToExpiryForPet('${escapeHtml(item.id)}')">⏰ 期限登録</button>
+          <button class="btn-sm btn-soft" onclick="jumpToShareForPet('${escapeHtml(item.id)}')">🖨 提示票</button>
+          <button class="btn-sm btn-orange" onclick="triggerPhotoUpload('${escapeHtml(item.id)}')">📷 写真</button>
+          <button class="btn-sm btn-del" onclick="deletePet('${escapeHtml(item.id)}')">削除</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function updateModalSubtype(preserveWeight) {
+  const sp = document.getElementById('mSpecies').value || 'dog';
+  const subSelect = document.getElementById('mSubtype');
+  const label = document.getElementById('mWeightLabel');
+  const list = subtypeOptions[sp] || subtypeOptions.dog;
+  subSelect.innerHTML = "";
+  list.forEach(opt => {
+    const el = document.createElement('option');
+    el.value = opt.value;
+    el.textContent = opt.label;
+    subSelect.appendChild(el);
+  });
+  label.textContent = (sp === 'bird') ? '羽数（羽）' : '体重（kg）';
+  if (!preserveWeight) applyModalPreset();
+}
+
+function applyModalPreset() {
+  const sp = document.getElementById('mSpecies').value;
+  const subVal = document.getElementById('mSubtype').value;
+  const wInput = document.getElementById('mWeight');
+  const list = subtypeOptions[sp] || subtypeOptions.dog;
+  const found = list.find(x => x.value === subVal) || list[0];
+  if (found) {
+    wInput.step = found.step;
+    wInput.value = found.defaultVal;
+  }
+}
+
+function renderModalAge() {
+  const val = document.getElementById('mBirthDate').value;
+  const txt = calcAgeText(val);
+  document.getElementById('mAgeDisplay').textContent = txt ? `現在：${txt}` : "";
+}
+
+function openPetFormModal(petId) {
+  editingPetId = petId;
+  const item = petId ? getFamilyList().find(x => x.id === petId) : null;
+  document.getElementById('petFormModalTitle').textContent = item
+    ? `📝 ${item.name}ちゃんの台帳・カルテ編集`
+    : "🏡 新しい「うちの子」をポータルに登録";
+
+  document.getElementById('mPetName').value = item ? item.name : "";
+  document.getElementById('mSpecies').value = item ? item.species : "dog";
+  updateModalSubtype(!!item);
+  if (item) {
+    document.getElementById('mSubtype').value = item.subtype;
+    document.getElementById('mWeight').value = item.weight;
+  }
+  document.getElementById('mBirthDate').value = item ? (item.birthDate || "") : "";
+  renderModalAge();
+  document.getElementById('mDays').value = item ? (item.days || "7") : "7";
+  document.getElementById('mPrescriptionFood').checked = item ? !!item.prescriptionFood : false;
+  document.getElementById('mMedication').checked = item ? !!item.medication : false;
+
+  document.getElementById('mChipNo').value = item ? (item.chipNo || "") : "";
+  document.getElementById('mHospitalName').value = item ? (item.hospitalName || "") : "";
+  document.getElementById('mTicketNo').value = item ? (item.ticketNo || "") : "";
+  document.getElementById('mHospitalTel').value = item ? (item.hospitalTel || "") : "";
+  document.getElementById('mMedMemo').value = item ? (item.medMemo || "") : "";
+  document.getElementById('mPersonality').value = item ? (item.personality || "") : "";
+
+  document.getElementById('mOwnerName').value = item ? (item.ownerName || "") : "";
+  document.getElementById('mOwnerTel').value = item ? (item.ownerTel || "") : "";
+  document.getElementById('mSubContact').value = item ? (item.subContact || "") : "";
+  document.getElementById('mShelterMemo').value = item ? (item.shelterMemo || "") : "";
+
+  fillExtraFields(item);
+  document.getElementById('petFormModal').style.display = 'flex';
+}
+
+function closePetFormModal() {
+  editingPetId = null;
+  document.getElementById('petFormModal').style.display = 'none';
+}
+
+function savePetModal() {
+  const name = document.getElementById('mPetName').value.trim();
+  if (!name) {
+    showToast("うちの子のお名前を入力してね！");
+    return;
+  }
+  const sp = document.getElementById('mSpecies').value;
+  const sub = document.getElementById('mSubtype').value;
+  const subObj = (subtypeOptions[sp] || subtypeOptions.dog).find(x => x.value === sub);
+  const subLabel = subObj ? subObj.label : sub;
+
+  const list = getFamilyList();
+  const existing = editingPetId ? list.find(x => x.id === editingPetId) : null;
+
+  const record = {
+    id: existing ? existing.id : Date.now().toString(),
+    name,
+    species: sp,
+    subtype: sub,
+    subtypeLabel: subLabel,
+    weight: document.getElementById('mWeight').value,
+    birthDate: document.getElementById('mBirthDate').value,
+    days: document.getElementById('mDays').value,
+    prescriptionFood: document.getElementById('mPrescriptionFood').checked,
+    medication: document.getElementById('mMedication').checked,
+    photoData: existing ? (existing.photoData || "") : "",
+    chipNo: document.getElementById('mChipNo').value.trim(),
+    hospitalName: document.getElementById('mHospitalName').value.trim(),
+    ticketNo: document.getElementById('mTicketNo').value.trim(),
+    hospitalTel: document.getElementById('mHospitalTel').value.trim(),
+    medMemo: document.getElementById('mMedMemo').value.trim(),
+    personality: document.getElementById('mPersonality').value.trim(),
+    ownerName: document.getElementById('mOwnerName').value.trim(),
+    ownerTel: document.getElementById('mOwnerTel').value.trim(),
+    subContact: document.getElementById('mSubContact').value.trim(),
+    shelterMemo: document.getElementById('mShelterMemo').value.trim(),
+    updatedAt: new Date().toLocaleDateString('ja-JP')
+  };
+  readExtraFields(record);
+
+  if (existing) {
+    const idx = list.findIndex(x => x.id === existing.id);
+    list[idx] = record;
+    showToast(`${name}ちゃんの台帳を更新したよ！`);
+  } else {
+    list.push(record);
+    showToast(`${name}ちゃんをファミリーポータルに登録したよ！`);
+  }
+  setFamilyList(list);
+  closePetFormModal();
+  renderPortal();
+}
+
+function deletePet(petId) {
+  const next = getFamilyList().filter(x => x.id !== petId);
+  setFamilyList(next);
+  renderPortal();
+  showToast("ポータルから削除したよ");
+}
+
+function triggerPhotoUpload(petId) {
+  uploadingPetId = petId;
+  const input = document.getElementById('photoFileInput');
+  input.value = "";
+  input.click();
+}
+
+function handlePhotoSelected(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file || !uploadingPetId) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const maxSize = 260;
+      let w = img.width, h = img.height;
+      if (w > h) {
+        if (w > maxSize) { h = Math.round(h * (maxSize / w)); w = maxSize; }
+      } else {
+        if (h > maxSize) { w = Math.round(w * (maxSize / h)); h = maxSize; }
+      }
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      const resized = canvas.toDataURL('image/jpeg', 0.8);
+
+      const list = getFamilyList();
+      const idx = list.findIndex(x => x.id === uploadingPetId);
+      if (idx >= 0) {
+        list[idx].photoData = resized;
+        setFamilyList(list);
+        renderPortal();
+        showToast(`${list[idx].name}ちゃんの写真を登録したよ！`);
+      }
+      uploadingPetId = null;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* =========================================================
+   サブツール①：防災備蓄シミュレーター（ポータル連携）
+   ========================================================= */
+function populateSimPetSelector(preselectId = "") {
+  const sel = document.getElementById('simPetSelector');
+  const list = getFamilyList();
+  sel.innerHTML = `<option value="">（新規・未登録の子として手入力で試算する）</option>`;
+  list.forEach(item => {
+    const opt = document.createElement('option');
+    opt.value = item.id;
+    opt.textContent = `🐾 ${item.name}（${item.subtypeLabel.split(" ")[0]}）`;
+    sel.appendChild(opt);
+  });
+  if (preselectId) {
+    sel.value = preselectId;
+    onSelectSimPet();
+  }
+}
+
+function jumpToSimForPet(petId) {
+  switchView('sim');
+  populateSimPetSelector(petId);
+}
+
+function onSelectSimPet() {
+  const petId = document.getElementById('simPetSelector').value;
+  if (!petId) return;
+  const item = getFamilyList().find(x => x.id === petId);
+  if (!item) return;
+
+  document.getElementById('petName').value = item.name;
+  document.getElementById('species').value = item.species;
+  updateSubtypeAndUnit(true);
+  document.getElementById('subtype').value = item.subtype;
+  document.getElementById('weight').value = item.weight;
+  document.getElementById('birthDate').value = item.birthDate || "";
+  renderAgeLabel();
+  document.getElementById('days').value = item.days || "7";
+  document.getElementById('prescriptionFood').checked = !!item.prescriptionFood;
+  document.getElementById('medication').checked = !!item.medication;
+  calculate();
+}
+
+function renderAgeLabel() {
+  const val = document.getElementById('birthDate').value;
+  const txt = calcAgeText(val);
+  document.getElementById('ageDisplay').textContent = txt ? `現在：${txt}` : "";
+}
+
+function updateSubtypeAndUnit(preserveWeight = false) {
+  const sp = document.getElementById('species').value || 'dog';
+  const subSelect = document.getElementById('subtype');
+  const label = document.getElementById('weightLabel');
+  const list = subtypeOptions[sp] || subtypeOptions.dog;
+
+  subSelect.innerHTML = "";
+  list.forEach(opt => {
+    const el = document.createElement('option');
+    el.value = opt.value;
+    el.textContent = opt.label;
+    subSelect.appendChild(el);
+  });
+  label.textContent = (sp === 'bird') ? '羽数（羽）' : '体重（kg）';
+  if (!preserveWeight) applySubtypePreset();
+}
+
+function applySubtypePreset() {
+  const sp = document.getElementById('species').value;
+  const subVal = document.getElementById('subtype').value;
+  const wInput = document.getElementById('weight');
+  const list = subtypeOptions[sp] || subtypeOptions.dog;
+  const found = list.find(x => x.value === subVal) || list[0];
+  if (found) {
+    wInput.step = found.step;
+    wInput.value = found.defaultVal;
+  }
+}
+
+function calculate() {
+  const name = document.getElementById('petName').value.trim() || 'うちの子';
+  const sp = document.getElementById('species').value;
+  const sub = document.getElementById('subtype').value;
+  const w = parseFloat(document.getElementById('weight').value) || 0.1;
+  const birthDate = document.getElementById('birthDate').value;
+  const days = parseInt(document.getElementById('days').value);
+  const hasRxFood = document.getElementById('prescriptionFood').checked;
+  const hasMed = document.getElementById('medication').checked;
+  const ageText = calcAgeText(birthDate);
+
+  let waterMl = 0, foodG = 0, sheets = 0, advice = "", extraFoodText = "";
+
+  if (sp === 'dog') {
+    waterMl = w * 65 * days;
+    foodG = w * 20 * days;
+    if (sub === 'large_dog' || w >= 25) {
+      sheets = 6 * days;
+      advice = "大型犬は1日に必要な水分量も排泄量も大きくなります。給水ボトル・大きめ容器の複数確保に加え、頑丈なクレートや排泄物の処理袋・消臭対策を多めに備えておきましょう。";
+    } else if (sub === 'small_dog') {
+      sheets = 4 * days;
+      advice = "小型犬は避難所や慣れない床でのジャンプ・抱き上げ方による腰や関節への負担に注意が必要です。滑り止めマットや体に合うハーネス・キャリーも確認しておきましょう。";
+    } else {
+      sheets = 4 * days;
+      advice = "中型犬は環境変化によるストレスや消化器トラブルにも配慮が必要です。普段使っているシーツや匂いのついたタオル・フードを切らさないように備えましょう。";
+    }
+  } else if (sp === 'cat') {
+    waterMl = w * 55 * days;
+    foodG = w * 16 * days;
+    if (sub === 'large_cat' || w >= 6) {
+      sheets = 3 * days;
+      advice = "メインクーンやラグドールなどの大型猫は、標準サイズのキャリーやトイレだと窮屈になりやすいです。体格に合う大きめキャリー（耐荷重も要確認）と、多めの水・猫砂・シーツを備えておきましょう。";
+    } else if (sub === 'small_cat') {
+      sheets = 2 * days;
+      advice = "小型猫は環境変化や寒さ・音に敏感な子も多いです。安心できる洗濯ネットや目隠し布、普段使い慣れた猫砂を小分けにして備蓄し、飲水量の低下による泌尿器トラブルを防ぎましょう。";
+    } else {
+      sheets = 2 * days;
+      advice = "猫ちゃんは環境変化やストレスで飲水量が減り、泌尿器トラブルを起こしやすいです。飲み水は切らさず、使い慣れた猫砂も小分けにして備蓄しましょう。";
+    }
+  } else if (sp === 'bird') {
+    if (sub === 'large_bird') {
+      waterMl = w * 110 * days; foodG = w * 45 * days; sheets = w * 3 * days;
+      extraFoodText = "（＋ペレット・シード・乾燥野菜やフルーツ等の補助食）";
+      advice = "ヨウムなど大型鳥は噛む力が強く、知能も高いためストレスや器具破損に注意が必要です。頑丈なキャリー・止まり木と、保温対策・安心できる環境づくりを備えましょう。";
+    } else if (sub === 'medium_bird') {
+      waterMl = w * 70 * days; foodG = w * 22 * days; sheets = w * 2 * days;
+      extraFoodText = "（＋シード・ペレット・粟穂等）";
+      advice = "中型インコ類は環境変化に敏感な子も多いです。夜間や寒暖差に備えたケージカバー・保温グッズと、普段食べ慣れたフードを切らさないようにしましょう。";
+    } else {
+      waterMl = w * 45 * days; foodG = w * 12 * days; sheets = w * 2 * days;
+      extraFoodText = "（＋シード・ペレット等）";
+      advice = "ブンチョウやセキセイインコなど小型鳥は体温低下や低血糖・脱水にとても弱いです。短時間でも冷え込まないよう保温カバーや使い捨てカイロ（直火・過熱防止の工夫）と、食べ慣れた主食を必ず備蓄しましょう。";
+    }
+  } else if (sp === 'small') {
+    if (sub === 'rabbit') {
+      waterMl = Math.max(120, w * 100) * days; foodG = Math.max(35, w * 30) * days; sheets = 3 * days;
+      extraFoodText = "（＋牧草を別枠で多めに確保）";
+      advice = "うさぎは絶食時間が続くと胃腸うっ滞など命に関わるトラブルにつながりやすいです。ペレットだけでなく牧草（チモシー）と飲み水を切らさないように備えましょう。";
+    } else if (sub === 'hamster') {
+      waterMl = Math.max(15, w * 80) * days; foodG = Math.max(8, w * 60) * days; sheets = 2 * days;
+      extraFoodText = "（＋床材・おやつ・野菜等の補助食）";
+      advice = "ハムスターは急激な冷え込みで疑似冬眠に入ってしまうリスクがあります。停電時でも使える使い捨てカイロ（直接触れない工夫）や保温対策、普段食べ慣れたフード・床材を確保しましょう。";
+    } else if (sub === 'guinea_pig') {
+      waterMl = Math.max(90, w * 110) * days; foodG = Math.max(25, w * 35) * days; sheets = 3 * days;
+      extraFoodText = "（＋牧草・ビタミンCを含む野菜やサプリ）";
+      advice = "モルモットは体内でビタミンCを合成できないため、フードや牧草に加えてビタミンC補給の工夫も大切です。環境変化によるストレスケアも意識しましょう。";
+    } else if (sub === 'chinchilla') {
+      waterMl = Math.max(40, w * 80) * days; foodG = Math.max(15, w * 35) * days; sheets = 2 * days;
+      extraFoodText = "（＋牧草・砂浴び用の砂も別途検討）";
+      advice = "チンチラは高温多湿に非常に弱く、温度管理が最重要です。夏場の暑さ対策や、ストレスによる被毛ダメージ・食欲低下に注意しながら牧草と水をしっかり備えましょう。";
+    } else if (sub === 'degu') {
+      waterMl = Math.max(25, w * 90) * days; foodG = Math.max(10, w * 40) * days; sheets = 2 * days;
+      extraFoodText = "（＋牧草・かじり木）";
+      advice = "デグーは糖分制限が必要な子も多いため、災害時も普段食べ慣れた低糖質ペレットと牧草を切らさないことが大切です。温度変化にも気をつけましょう。";
+    } else {
+      waterMl = Math.max(150, w * 70) * days; foodG = Math.max(60, w * 25) * days; sheets = 4 * days;
+      extraFoodText = "（＋牧草・根菜やペレット等）";
+      advice = "マーモットは体格が大きく活動量や排泄量も多いため、十分な広さ・頑丈さのケージやキャリーと、複数日分の水・フード・牧草・消臭対策を計画的に備えておきましょう。";
+    }
+  } else if (sp === 'reptile') {
+    if (sub === 'lizard') {
+      waterMl = Math.max(20, w * 60) * days; foodG = Math.max(5, w * 25) * days; sheets = 2 * days;
+      extraFoodText = "（昆虫食・雑食・草食など食性に合わせたフード／活餌・冷凍餌の備え）";
+      advice = "トカゲ類は変温動物のため、災害や停電で室温が下がると消化不良や体力低下につながります。パネルヒーター・保温球やカイロ等の保温手段と、食性に合った備蓄食を確認しておきましょう。";
+    } else {
+      waterMl = Math.max(20, w * 50) * days; foodG = Math.max(10, w * 20) * days; sheets = 2 * days;
+      extraFoodText = "（給餌間隔・サイズに合わせた冷凍餌等の保存方法も要確認）";
+      advice = "ヘビ類は給餌間隔が比較的長い個体も多いですが、災害時の保温環境と脱走防止（しっかりロックできるケース・キャリー）が何より重要です。停電時の温度維持手段を備えておきましょう。";
+    }
+  }
+
+  const extraDays = days + 7;
+  if (hasRxFood) foodG = Math.round(foodG * (extraDays / days));
+
+  const titleAge = ageText ? `（現在：${ageText}）` : "";
+  document.getElementById('resultTitle').textContent = `📋 ${name}ちゃんの備蓄リスト${titleAge}｜${days}日分`;
+  document.getElementById('waterRes').textContent = `約 ${(waterMl / 1000).toFixed(2)} L（2Lペットボトル ${Math.max(1, Math.ceil(waterMl / 2000))} 本）`;
+  document.getElementById('foodRes').textContent = `約 ${Math.round(foodG)} g${extraFoodText}` + (hasRxFood ? `（※特別食のため${extraDays}日分で算出）` : "");
+  document.getElementById('sheetRes').textContent = `約 ${sheets} 枚` + (sp === 'bird' ? "（ケージ底敷き交換用）" : "");
+
+  const medCard = document.getElementById('medCard');
+  if (hasRxFood || hasMed) {
+    medCard.style.display = 'block';
+    let items = [];
+    if (hasRxFood) items.push(`療法食・専用フード：${extraDays}日分`);
+    if (hasMed) items.push(`常備薬・サプリ：${extraDays}日分（処方内容・お薬手帳の控えも一緒に）`);
+    document.getElementById('medRes').textContent = items.join(' ／ ');
+  } else {
+    medCard.style.display = 'none';
+  }
+
+  document.getElementById('adviceBox').textContent = `🩺 愛玩動物看護師ワンポイント：${advice}`;
+  document.getElementById('resultArea').style.display = 'block';
+}
+
+function saveSimToPortal() {
+  const selectedId = document.getElementById('simPetSelector').value;
+  const name = document.getElementById('petName').value.trim() || 'うちの子';
+  const sp = document.getElementById('species').value;
+  const sub = document.getElementById('subtype').value;
+  const subObj = (subtypeOptions[sp] || subtypeOptions.dog).find(x => x.value === sub);
+  const subLabel = subObj ? subObj.label : sub;
+
+  const list = getFamilyList();
+  let existing = selectedId ? list.find(x => x.id === selectedId) : list.find(x => x.name === name);
+
+  const record = {
+    id: existing ? existing.id : Date.now().toString(),
+    name,
+    species: sp,
+    subtype: sub,
+    subtypeLabel: subLabel,
+    weight: document.getElementById('weight').value,
+    birthDate: document.getElementById('birthDate').value,
+    days: document.getElementById('days').value,
+    prescriptionFood: document.getElementById('prescriptionFood').checked,
+    medication: document.getElementById('medication').checked,
+    photoData: existing ? (existing.photoData || "") : "",
+    chipNo: existing ? (existing.chipNo || "") : "",
+    hospitalName: existing ? (existing.hospitalName || "") : "",
+    ticketNo: existing ? (existing.ticketNo || "") : "",
+    hospitalTel: existing ? (existing.hospitalTel || "") : "",
+    medMemo: existing ? (existing.medMemo || "") : "",
+    personality: existing ? (existing.personality || "") : "",
+    ownerName: existing ? (existing.ownerName || "") : "",
+    ownerTel: existing ? (existing.ownerTel || "") : "",
+    subContact: existing ? (existing.subContact || "") : "",
+    shelterMemo: existing ? (existing.shelterMemo || "") : "",
+    updatedAt: new Date().toLocaleDateString('ja-JP')
+  };
+  keepExtraFields(record, existing);
+
+  if (existing) {
+    const idx = list.findIndex(x => x.id === existing.id);
+    list[idx] = record;
+    showToast(`${name}ちゃんの情報をポータルに反映・更新したよ！`);
+  } else {
+    list.push(record);
+    showToast(`${name}ちゃんをファミリーポータルに新規登録したよ！`);
+  }
+  setFamilyList(list);
+  populateSimPetSelector(record.id);
+}
+
+/* =========================================================
+   サブツール②：常備薬・サプリ・備蓄品の期限見直し＆カレンダー通知
+   ========================================================= */
+function jumpToExpiryForPet(petId) {
+  switchView('expiry');
+  document.getElementById('expPetId').value = petId;
+}
+
+function renderExpiryView() {
+  const famList = getFamilyList();
+  const petSel = document.getElementById('expPetId');
+  const prevVal = petSel.value;
+  petSel.innerHTML = `<option value="all">🏡 ファミリー全体・共通備蓄</option>`;
+  famList.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = `🐾 ${p.name}`;
+    petSel.appendChild(opt);
+  });
+  if (prevVal) petSel.value = prevVal;
+
+  const list = getExpiryList().sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999"));
+  const container = document.getElementById('expiryList');
+
+  if (list.length === 0) {
+    container.innerHTML = `<div class="empty-state">まだ期限管理アイテムが登録されていないよ。<br>常備薬・サプリメント・療法食・備蓄水の期限を登録すると、見直しアラートとカレンダー通知が作れるよ！</div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(item => {
+    const pet = famList.find(p => p.id === item.petId);
+    const petName = pet ? `🐾 ${pet.name}` : "🏡 ファミリー共通";
+    const diff = getDaysUntil(item.dueDate);
+    const threshold = parseInt(item.remindDays || "14", 10);
+
+    let cardClass = "expiry-card";
+    let pillHtml = `<span class="status-pill pill-ok">残り ${diff}日</span>`;
+    if (diff < 0) {
+      cardClass += " expired";
+      pillHtml = `<span class="status-pill pill-expired">⚠️ 期限切れ（${Math.abs(diff)}日超過）</span>`;
+    } else if (diff === 0) {
+      cardClass += " expired";
+      pillHtml = `<span class="status-pill pill-expired">⚠️ 本日が期限日！</span>`;
+    } else if (diff <= threshold) {
+      cardClass += " soon";
+      pillHtml = `<span class="status-pill pill-soon">⏰ 見直し時期（あと${diff}日）</span>`;
+    }
+
+    return `
+      <div class="${cardClass}">
+        <div class="expiry-top">
+          <div>
+            <div style="font-size:0.75rem; color:#666; margin-bottom:2px;">${escapeHtml(petName)} ／ ${escapeHtml(item.category)}</div>
+            <div class="expiry-title">${escapeHtml(item.itemName)}</div>
+          </div>
+          ${pillHtml}
+        </div>
+        <div class="expiry-meta">
+          <div>期限日：<strong>${escapeHtml(item.dueDate)}</strong>（${threshold}日前に見直しアラート）</div>
+          ${item.memo ? `<div>メモ：${escapeHtml(item.memo)}</div>` : ""}
+        </div>
+        <div style="display:flex; gap:8px; margin-top:9px; flex-wrap:wrap;">
+          <button class="btn-sm btn-blue" onclick="downloadCalendarReminder('${escapeHtml(item.id)}')">📅 カレンダーに通知登録</button>
+          <button class="btn-sm btn-del" onclick="deleteExpiryItem('${escapeHtml(item.id)}')">削除</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function addExpiryItem() {
+  const itemName = document.getElementById('expItemName').value.trim();
+  const dueDate = document.getElementById('expDueDate').value;
+  if (!itemName || !dueDate) {
+    showToast("品名と期限日を入力してね！");
+    return;
+  }
+
+  const list = getExpiryList();
+  list.push({
+    id: Date.now().toString(),
+    petId: document.getElementById('expPetId').value,
+    category: document.getElementById('expCategory').value,
+    itemName,
+    dueDate,
+    remindDays: document.getElementById('expRemindDays').value,
+    memo: document.getElementById('expMemo').value.trim()
+  });
+  setExpiryList(list);
+
+  document.getElementById('expItemName').value = "";
+  document.getElementById('expMemo').value = "";
+  renderExpiryView();
+  showToast("期限アラートリストに追加したよ！");
+}
+
+function deleteExpiryItem(id) {
+  const next = getExpiryList().filter(x => x.id !== id);
+  setExpiryList(next);
+  renderExpiryView();
+  showToast("期限リストから削除したよ");
+}
+
+function downloadCalendarReminder(id) {
+  const item = getExpiryList().find(x => x.id === id);
+  if (!item || !item.dueDate) return;
+
+  const famList = getFamilyList();
+  const pet = famList.find(p => p.id === item.petId);
+  const petName = pet ? pet.name : "ファミリー共通";
+
+  const due = new Date(item.dueDate + "T09:00:00");
+  const remindDays = parseInt(item.remindDays || "14", 10);
+  const remindDate = new Date(due.getTime() - remindDays * 24 * 60 * 60 * 1000);
+
+  const fmt = d => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}${m}${day}`;
+  };
+
+  const dtStart = fmt(remindDate);
+  const dtEnd = fmt(new Date(remindDate.getTime() + 24 * 60 * 60 * 1000));
+  const summary = `【うちの子見直し】${petName}：${item.itemName}（期限:${item.dueDate}）`;
+  const desc = `カテゴリ: ${item.category}\\n品名: ${item.itemName}\\n期限日: ${item.dueDate}\\nメモ: ${item.memo || "なし"}\\n（うちの子ファミリーポータルより）`;
+
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//UchinokoFamilyPortal//JP",
+    "BEGIN:VEVENT",
+    `UID:uchinoko-${item.id}@portal`,
+    `DTSTAMP:${fmt(new Date())}T000000Z`,
+    `DTSTART;VALUE=DATE:${dtStart}`,
+    `DTEND;VALUE=DATE:${dtEnd}`,
+    `SUMMARY:${summary}`,
+    `DESCRIPTION:${desc}`,
+    "BEGIN:VALARM",
+    "TRIGGER:-PT0M",
+    "ACTION:DISPLAY",
+    `DESCRIPTION:${summary}`,
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ].join("\r\n");
+
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `期限見直し通知_${petName}_${item.itemName}.ics`;
+  link.click();
+  showToast("カレンダー通知ファイル(.ics)を作成したよ！開くとカレンダーに登録できるよ");
+}
+
+/* =========================================================
+   全画面 緊急時身分証カード（画像保存＆QRコード）
+   ========================================================= */
+function buildQrTextPayload(item) {
+  const unit = item.species === 'bird' ? `${item.weight}羽` : `${item.weight}kg`;
+  const ageStr = item.birthDate ? `${calcAgeText(item.birthDate)}(${item.birthDate})` : "未登録";
+  return [
+    `[うちの子ファミリーポータル 緊急身分証]`,
+    `名前:${item.name} / ${unit} / 年齢:${ageStr}`,
+    `種別:${item.subtypeLabel || ""}`,
+    `MC:${item.chipNo || "未登録"}`,
+    `病院:${item.hospitalName || "未登録"} No.${item.ticketNo || "-"} ${item.hospitalTel || ""}`,
+    `投薬/アレルギー:${item.medMemo || "なし"}`,
+    `性格/注意:${item.personality || "なし"}`,
+    `飼い主:${item.ownerName || "未登録"} ${item.ownerTel || ""}`,
+    `第2連絡先:${item.subContact || "未登録"}`,
+    `預け先メモ:${item.shelterMemo || "なし"}`,
+    `避難:${EVAC_JA[item.evacType] || "未定"} ${item.boardPlace || ""}`
+  ].join("\n");
+}
+
+function openIdCard(petId) {
+  const item = getFamilyList().find(x => x.id === petId);
+  if (!item) return;
+  viewingIdCardPetId = petId;
+
+  const unit = item.species === 'bird' ? `${item.weight}羽` : `${item.weight}kg`;
+  const ageStr = item.birthDate ? `${calcAgeText(item.birthDate)}（${item.birthDate}生）` : "未登録";
+  const photoBox = item.photoData
+    ? `<div class="idcard-photo"><img src="${item.photoData}" alt="${escapeHtml(item.name)}"></div>`
+    : `<div class="idcard-photo"><span style="font-size:0.75rem; color:#666; text-align:center;">写真<br>未登録</span></div>`;
+
+  const hospitalLine = [
+    item.hospitalName ? `🏥 ${escapeHtml(item.hospitalName)}` : "病院名：未登録",
+    item.ticketNo ? `診察券No：${escapeHtml(item.ticketNo)}` : null,
+    item.hospitalTel ? `TEL：${escapeHtml(item.hospitalTel)}` : null
+  ].filter(Boolean).join(" ／ ");
+
+  const ownerPrimary = [
+    item.ownerName ? `飼い主：${escapeHtml(item.ownerName)}` : "飼い主：未登録",
+    item.ownerTel ? `TEL：${escapeHtml(item.ownerTel)}` : null
+  ].filter(Boolean).join(" ／ ");
+
+  const ownerSecondary = item.subContact ? `第2連絡先：${escapeHtml(item.subContact)}` : "第2連絡先：未登録";
+  const shelterLine = item.shelterMemo ? `\n預け先・避難メモ：${escapeHtml(item.shelterMemo)}` : "";
+
+  const qrUrl = makeQrDataUrl(buildQrTextPayload(item), shortQr(item));
+
+  document.getElementById('idCardContent').innerHTML = `
+    <span class="idcard-badge">EMERGENCY PET ID CARD｜緊急時身分証</span>
+    <div class="idcard-hero">
+      ${photoBox}
+      <div>
+        <h2 class="idcard-name">${escapeHtml(item.name)}</h2>
+        <div class="idcard-sub">
+          ${escapeHtml(item.subtypeLabel || "")}<br>
+          年齢：<strong>${escapeHtml(ageStr)}</strong> ／ 体重・羽数：<strong>${escapeHtml(unit)}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="idcard-grid">
+      <div class="idcard-item owner">
+        <div class="idcard-label">📞 飼い主・緊急連絡先（第1・第2連絡先）</div>
+        <div class="idcard-val">${ownerPrimary}\n${ownerSecondary}${shelterLine}</div>
+      </div>
+      <div class="idcard-item">
+        <div class="idcard-label">🔖 マイクロチップ番号</div>
+        <div class="idcard-val">${escapeHtml(item.chipNo || "未登録")}</div>
+      </div>
+      <div class="idcard-item">
+        <div class="idcard-label">🏥 かかりつけ動物病院・診察券番号</div>
+        <div class="idcard-val">${hospitalLine}</div>
+      </div>
+      <div class="idcard-item warn">
+        <div class="idcard-label">💊 アレルギー・投薬メモ</div>
+        <div class="idcard-val">${escapeHtml(item.medMemo || "特記事項なし / 未登録")}</div>
+      </div>
+      <div class="idcard-item warn">
+        <div class="idcard-label">🐾 性格・注意点（怖がり・噛み癖など）</div>
+        <div class="idcard-val">${escapeHtml(item.personality || "特記事項なし / 未登録")}</div>
+      </div>
+    </div>
+
+    <div class="qr-box">
+      ${qrUrl ? `<img src="${qrUrl}" alt="緊急時QRコード" style="image-rendering:pixelated;">` : `<div class="qr-desc" style="width:100px;flex-shrink:0;">QRにできませんでした（内容が多すぎます）</div>`}
+      <div class="qr-desc">
+        <strong>📲 オフライン読み取り用QRコード</strong><br>
+        避難所スタッフや動物病院のスマホカメラで読み取ると、通信環境がなくても上記カルテ文字情報がそのまま表示されます。「📥 画像として保存」で端末アルバムに保存しておくのがおすすめです。
+      </div>
+    </div>
+
+    <div class="idcard-footer">
+      うちの子ファミリーポータル（愛玩動物看護師監修）｜最終更新：${escapeHtml(item.updatedAt || "")}
+    </div>
+  `;
+
+  document.getElementById('idCardOverlay').style.display = 'flex';
+}
+
+function closeIdCard() {
+  viewingIdCardPetId = null;
+  document.getElementById('idCardOverlay').style.display = 'none';
+}
+
+function wrapCanvasText(ctx, text, maxWidth) {
+  const lines = [];
+  String(text || "").split("\n").forEach(paragraph => {
+    let line = "";
+    for (const ch of paragraph) {
+      const test = line + ch;
+      if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+        lines.push(line);
+        line = ch;
+      } else {
+        line = test;
+      }
+    }
+    lines.push(line);
+  });
+  return lines;
+}
+
+function downloadIdCardImage() {
+  if (!viewingIdCardPetId) return;
+  const item = getFamilyList().find(x => x.id === viewingIdCardPetId);
+  if (!item) return;
+
+  const canvas = document.createElement('canvas');
+  const W = 760;
+  const ctx = canvas.getContext('2d');
+
+  const unit = item.species === 'bird' ? `${item.weight}羽` : `${item.weight}kg`;
+  const ageStr = item.birthDate ? `${calcAgeText(item.birthDate)}（${item.birthDate}生）` : "未登録";
+  const hospitalLine = [
+    item.hospitalName ? item.hospitalName : "未登録",
+    item.ticketNo ? `診察券No:${item.ticketNo}` : null,
+    item.hospitalTel ? `TEL:${item.hospitalTel}` : null
+  ].filter(Boolean).join(" / ");
+  const ownerLine = [
+    item.ownerName ? `飼い主:${item.ownerName}` : "飼い主:未登録",
+    item.ownerTel ? `TEL:${item.ownerTel}` : null,
+    item.subContact ? `第2連絡先:${item.subContact}` : null,
+    item.shelterMemo ? `預け先メモ:${item.shelterMemo}` : null
+  ].filter(Boolean).join("\n");
+
+  const blocks = [
+    { title: "📞 飼い主・緊急連絡先", body: ownerLine, bg: "#eef5fb", border: "#1f6fa8" },
+    { title: "🔖 マイクロチップ番号", body: item.chipNo || "未登録", bg: "#f6f4ee", border: "#2b593f" },
+    { title: "🏥 かかりつけ動物病院・診察券番号", body: hospitalLine, bg: "#f6f4ee", border: "#2b593f" },
+    { title: "💊 アレルギー・投薬メモ", body: item.medMemo || "特記事項なし / 未登録", bg: "#fff3f2", border: "#c93b2b" },
+    { title: "🐾 性格・注意点（怖がり・噛み癖など）", body: item.personality || "特記事項なし / 未登録", bg: "#fff3f2", border: "#c93b2b" }
+  ];
+
+  ctx.font = "bold 22px sans-serif";
+  let totalH = 260;
+  blocks.forEach(b => {
+    b.lines = wrapCanvasText(ctx, b.body, W - 110);
+    totalH += 44 + b.lines.length * 30 + 16;
+  });
+  totalH += 60;
+
+  canvas.width = W;
+  canvas.height = totalH;
+
+  ctx.fillStyle = "#fffef9";
+  ctx.fillRect(0, 0, W, totalH);
+  ctx.strokeStyle = "#c93b2b";
+  ctx.lineWidth = 8;
+  ctx.strokeRect(4, 4, W - 8, totalH - 8);
+
+  ctx.fillStyle = "#c93b2b";
+  ctx.fillRect(32, 28, 360, 34);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 17px sans-serif";
+  ctx.fillText("EMERGENCY PET ID CARD｜緊急時身分証", 44, 51);
+
+  const finalizeAndDownload = () => {
+    ctx.fillStyle = "#1f2923";
+    ctx.font = "bold 34px sans-serif";
+    ctx.fillText(item.name, 195, 122);
+
+    ctx.fillStyle = "#444444";
+    ctx.font = "19px sans-serif";
+    const subLines = wrapCanvasText(ctx, item.subtypeLabel || "", W - 230);
+    subLines.slice(0, 2).forEach((l, i) => ctx.fillText(l, 195, 154 + i * 25));
+
+    ctx.font = "bold 20px sans-serif";
+    ctx.fillStyle = "#2b593f";
+    ctx.fillText(`年齢：${ageStr} ／ ${unit}`, 195, 212);
+
+    let y = 246;
+    blocks.forEach(b => {
+      const boxH = 40 + b.lines.length * 30;
+      ctx.fillStyle = b.bg;
+      ctx.fillRect(32, y, W - 64, boxH);
+      ctx.fillStyle = b.border;
+      ctx.fillRect(32, y, 8, boxH);
+
+      ctx.fillStyle = "#666666";
+      ctx.font = "bold 16px sans-serif";
+      ctx.fillText(b.title, 52, y + 25);
+
+      ctx.fillStyle = "#111111";
+      ctx.font = "bold 21px sans-serif";
+      b.lines.forEach((line, idx) => {
+        ctx.fillText(line, 52, y + 54 + idx * 30);
+      });
+      y += boxH + 14;
+    });
+
+    ctx.fillStyle = "#777777";
+    ctx.font = "16px sans-serif";
+    ctx.fillText(`うちの子ファミリーポータル（愛玩動物看護師監修）｜最終更新：${item.updatedAt || ""}`, 32, y + 24);
+
+    const link = document.createElement('a');
+    link.download = `緊急時身分証_${item.name}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast(`${item.name}ちゃんの身分証画像を保存したよ！`);
+  };
+
+  if (item.photoData) {
+    const petImg = new Image();
+    petImg.onload = () => {
+      ctx.fillStyle = "#eef2ef";
+      ctx.fillRect(32, 82, 140, 140);
+      ctx.drawImage(petImg, 32, 82, 140, 140);
+      ctx.strokeStyle = "#2b593f";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(32, 82, 140, 140);
+      finalizeAndDownload();
+    };
+    petImg.onerror = finalizeAndDownload;
+    petImg.src = item.photoData;
+  } else {
+    ctx.fillStyle = "#eef2ef";
+    ctx.fillRect(32, 82, 140, 140);
+    ctx.fillStyle = "#666";
+    ctx.font = "18px sans-serif";
+    ctx.fillText("写真未登録", 56, 158);
+    finalizeAndDownload();
+  }
+}
+
+/* =========================================================
+   バックアップ書き出し・復元
+   ========================================================= */
+function exportBackup() {
+  const payload = {
+    family: getFamilyList(),
+    expiry: getExpiryList()
+  };
+  document.getElementById('backupText').value = JSON.stringify(payload, null, 2);
+  showToast("ポータル＆期限データをバックアップ表示したよ！");
+}
+
+function importBackup() {
+  const raw = document.getElementById('backupText').value.trim();
+  if (!raw) {
+    showToast("復元するテキストを貼り付けてね");
+    return;
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      setFamilyList(parsed);
+    } else if (parsed && typeof parsed === "object") {
+      if (Array.isArray(parsed.family)) setFamilyList(parsed.family);
+      if (Array.isArray(parsed.expiry)) setExpiryList(parsed.expiry);
+    } else {
+      throw new Error("Invalid");
+    }
+    renderPortal();
+    showToast("バックアップからデータを復元したよ！");
+  } catch (e) {
+    showToast("データの形式が正しくないみたい…確認してみてね");
+  }
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[s]));
+}
+
+
+/* =========================================================
+   ★ 避難所用シートの「様式切り替え」
+   自治体が公開している様式の項目を参考に、同じ台帳データから
+   並びを変えて出力します（正式な様式ではありません）。
+   新しい自治体の様式を足すときは、SHELTER_TEMPLATES に1つ登録し、
+   下の shelterXxx 関数を1つ書き足すだけで済みます。
+   ========================================================= */
+const SHELTER_TEMPLATES = {
+  standard: { label: 'うちの子 標準（まとめて1枚）', note: '台帳の内容を1枚にまとめた形です。避難所に様式がある場合は、その様式に書き写してください。' },
+  saitama: { label: '埼玉県の参考様式の項目に合わせる', note: '埼玉県が公開している「同行避難動物登録票」の参考様式の項目を参考にした並びです。正式な様式ではありません。' },
+  osaka: { label: '大阪市の様式の項目に合わせる', note: '大阪市が公開しているマニュアル例の「避難所ペット登録票」の項目を参考にした並びです（保護したペットの欄は除く）。正式な様式ではありません。' }
+};
+const BLANK = '<span style="display:inline-block;min-width:4.5em;border-bottom:1px solid #777;">&nbsp;</span>';
+const SHEET_FOOT_COMMON = '公開されている様式を参考にした並びで、正式な様式ではありません。避難所に様式がある場合は、そちらに記入してください。飼い主の申告にもとづく記載です。／うちの子ファミリーポータル';
+
+function sexText(p) { return SEX_JA[p.sex] || ""; }
+function sheetHeader(title, now) {
+  return `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><h2>${title}</h2><span style="font-size:0.74rem;">作成日 ${escapeHtml(now)}</span></div>`;
+}
+function sheetQrBlock(sel, o, first) {
+  const qr = makeQrDataUrl(buildShareQrText('shelter', sel, o), `${first.name}\nMC:${o.chip ? (first.chipNo || "-") : "-"}`);
+  return `<div class="sheet-qr">${qr ? `<img src="${qr}" alt="シートのQRコード">` : ""}<div class="sheet-foot">${qr ? "QRを読み取ると、主な内容が文字で表示されます（通信は不要）。" : "内容が多くQRにできませんでした。項目を減らすとQRが付きます。"}</div></div>`;
+}
+function yesNoBox(on) { return on ? "☑" : "☐"; }
+
+function shelterSheetHtml(tpl, sel, o, first, now) {
+  if (tpl === 'saitama') return shelterSaitama(sel, o, first, now);
+  if (tpl === 'osaka') return shelterOsaka(sel, o, first, now);
+  return shelterStandard(sel, o, first, now);
+}
+
+function shelterStandard(sel, o, first, now) {
+  const counts = {};
+  sel.forEach(p => { const k = SPECIES_JA[p.species] || "その他"; counts[k] = (counts[k] || 0) + 1; });
+  const countText = Object.entries(counts).map(([k, v]) => `${k}${v}`).join("・");
+  return `<div class="sheet">
+    ${sheetHeader("🏫 ペット情報シート（避難所での記入用）", now)}
+    <div style="margin:6px 0;font-weight:bold;">同行ペット：${escapeHtml(countText)}（計${sel.length}）</div>
+    <table>${ownerRows(first, o)}</table>
+    ${sel.map(p => petTableShelter(p, o)).join("")}
+    ${sheetQrBlock(sel, o, first)}
+    <div class="sheet-foot">${SHEET_FOOT_COMMON}</div>
+  </div>`;
+}
+
+/* 埼玉県「同行避難動物登録票」の項目に合わせた並び */
+function shelterSaitama(sel, o, first, now) {
+  const owner = `<table>
+    <tr><th class="pet-head" colspan="2">飼い主</th></tr>
+    <tr><th>入所日／退所日</th><td>${BLANK} 年 ${BLANK} 月 ${BLANK} 日 ／ 退所 ${BLANK}</td></tr>
+    ${trRow("氏名", (o.ownerName ? escapeHtml(first.ownerName || "") : "") + `　フリガナ ${BLANK}`)}
+    ${trRow("避難前住所", o.addr ? escapeHtml(first.ownerAddr || "") || BLANK : BLANK)}
+    ${trRow("緊急連絡先", [o.ownerTel ? escapeHtml(first.ownerTel || "") : "", o.sub ? escapeHtml(first.subContact || "") : ""].filter(Boolean).join(" ／ ") || BLANK)}
+  </table>`;
+  const pets = sel.map(p => {
+    const isDog = p.species === 'dog', isDogCat = isDog || p.species === 'cat';
+    const registered = !!(p.tagNo || p.chipReg === 'env');
+    return `<table>
+      <tr><th class="pet-head" colspan="2">🐾 ${escapeHtml(p.name)}</th></tr>
+      ${trRow("動物種", escapeHtml(petLabel(p)))}
+      ${trRow("品種", escapeHtml(p.breed || "") || BLANK)}
+      ${trRow("性別", escapeHtml(sexText(p)) || BLANK)}
+      ${trRow("特徴（毛色等）", escapeHtml(p.features || "") || BLANK)}
+      ${isDogCat ? trRow("混合ワクチン接種（犬・猫）", p.vaccineDate ? `有（${escapeHtml(p.vaccineDate)}）` : "有 ・ 無") : ""}
+      ${isDog ? trRow("登録・狂犬病予防注射（犬）", `登録：${registered ? "有" : "有 ・ 無"} ／ 狂犬病予防注射：${p.rabiesDate ? `済（${escapeHtml(p.rabiesDate)}）` : "済 ・ 未"}`) : ""}
+      ${trRow("特記事項", o.med ? escapeHtml([p.medMemo, p.prescriptionFood ? "療法食あり" : "", p.medication ? "常備薬あり" : ""].filter(Boolean).join("／")) || BLANK : BLANK)}
+      ${trRow("かかりつけ病院", o.hospital ? escapeHtml([p.hospitalName, p.hospitalTel].filter(Boolean).join(" ")) || BLANK : BLANK)}
+    </table>`;
+  }).join("");
+  return `<div class="sheet">
+    ${sheetHeader("🏫 同行避難動物 登録票（埼玉県の参考様式の項目に合わせた並び）", now)}
+    ${owner}${pets}
+    ${sheetQrBlock(sel, o, first)}
+    <div class="sheet-foot">${SHEET_FOOT_COMMON}</div>
+  </div>`;
+}
+
+/* 大阪市マニュアル例「避難所ペット登録票」の項目に合わせた並び（保護したペットの欄は除く） */
+function shelterOsaka(sel, o, first, now) {
+  const owner = `<table>
+    <tr><th class="pet-head" colspan="2">避難所ペット登録票</th></tr>
+    <tr><th>避難所名／No.</th><td>${BLANK} ／ No. ${BLANK}</td></tr>
+    <tr><th>入所／退所</th><td>${BLANK} 年 ${BLANK} 月 ${BLANK} 日 ／ 退所 ${BLANK}</td></tr>
+    <tr><th>飼い主：住所（避難場所）</th><td>${BLANK}</td></tr>
+    <tr><th>被災状況</th><td>☐焼損 ☐倒壊 ☐他（${BLANK}）</td></tr>
+    ${trRow("氏名", (o.ownerName ? escapeHtml(first.ownerName || "") : "") + `　フリガナ ${BLANK}`)}
+    ${trRow("電話（連絡先）", [o.ownerTel ? escapeHtml(first.ownerTel || "") : "", o.sub ? escapeHtml(first.subContact || "") : ""].filter(Boolean).join(" ／ ") || BLANK)}
+  </table>`;
+  const pets = sel.map(p => {
+    const note = o.med ? escapeHtml([p.medMemo, p.prescriptionFood ? "療法食あり" : "", p.medication ? "常備薬あり" : ""].filter(Boolean).join("／")) : "";
+    const traits = o.pers ? escapeHtml([p.personality, p.features].filter(Boolean).join("／")) : escapeHtml(p.features || "");
+    return `<table>
+      <tr><th class="pet-head" colspan="2">🐾 ペット：${escapeHtml(p.name)}</th></tr>
+      ${trRow("種類", escapeHtml(petLabel(p)))}
+      ${trRow("性別・手術", escapeHtml(sexText(p)) || "☐オス ☐メス ☐手術済")}
+      ${trRow("留意事項", note || BLANK)}
+      ${trRow("性格・特徴", traits || BLANK)}
+      ${trRow("健康状態", "☐良 ☐否")}
+      ${trRow("予防処置", `混合ワクチン：${p.vaccineDate ? escapeHtml(p.vaccineDate) : BLANK}<br>狂犬病予防接種：${p.rabiesDate ? escapeHtml(p.rabiesDate) : BLANK}<br>ノミ・ダニ予防：${p.fleaTick ? escapeHtml(p.fleaTick) : BLANK}`)}
+      ${trRow("携行品", `${yesNoBox(false)}フード ${yesNoBox(!!p.prescriptionFood)}療法食 ☐水 ☐ケージ ☐リード ☐手帳 ☐食器 ☐ペットシーツ ☐排泄物処理用品`)}
+      ${trRow("（運営委員会記入）", `飼い主の役割：${BLANK}<br>飼育場所・ケージ番号等：${BLANK}<br>留意事項：${BLANK}`)}
+    </table>`;
+  }).join("");
+  return `<div class="sheet">
+    ${sheetHeader("🏫 避難所ペット登録票（大阪市の様式の項目に合わせた並び）", now)}
+    ${owner}${pets}
+    ${sheetQrBlock(sel, o, first)}
+    <div class="sheet-foot">${SHEET_FOOT_COMMON}</div>
+  </div>`;
+}
+
+/* =========================================================
+   ★ 改善提案版：追加機能（ここから）
+   既存の保存キー・項目はそのまま使い、項目を「追加」しているので、
+   元のバックアップデータもそのまま読み込めます。
+   ========================================================= */
+const EXTRA_FIELDS = [
+  ['mChipReg', 'chipReg'], ['mRabiesDate', 'rabiesDate'], ['mVaccineDate', 'vaccineDate'],
+  ['mTagNo', 'tagNo'], ['mSealNo', 'sealNo'], ['mMuni', 'muni'], ['mInsurance', 'insurance'],
+  ['mHospDisaster', 'hospDisaster'], ['mEvacType', 'evacType'], ['mBoardPlace', 'boardPlace'],
+  ['mFeatures', 'features'], ['mBreed', 'breed'], ['mSex', 'sex'], ['mOwnerAddr', 'ownerAddr'], ['mFleaTick', 'fleaTick']
+];
+// mTagNo は元コードの ticketNo（診察券番号）と別項目なので、鑑札番号は tagNo として保存する
+const CHECK_KEY = "uchinoko_checklist_v1";
+const MUNI_KEY = "uchinoko_muni_v1";
+const UI_LARGE_KEY = "uchinoko_ui_large_v1";
+const SPECIES_JA = { dog: '犬', cat: '猫', bird: '鳥', small: '小動物', reptile: 'は虫類' };
+const EVAC_JA = { carry: '同行避難（避難所へ）', home: '在宅避難', car: '車中避難', board: '預け先へ' };
+const SEX_JA = { m: 'オス', f: 'メス', mc: 'オス（去勢済）', fs: 'メス（避妊手術済）', u: '不明' };
+const CHIPREG_JA = { env: '環境省の指定登録機関に登録済み', none: '装着済み・未登録／変更登録がまだ', nochip: '未装着' };
+
+function fillExtraFields(item) {
+  EXTRA_FIELDS.forEach(([id, key]) => {
+    const el = document.getElementById(id);
+    if (el) el.value = item ? (item[key] || "") : "";
+  });
+}
+function readExtraFields(record) {
+  EXTRA_FIELDS.forEach(([id, key]) => {
+    const el = document.getElementById(id);
+    record[key] = el ? el.value.trim() : (record[key] || "");
+  });
+}
+function keepExtraFields(record, existing) {
+  EXTRA_FIELDS.forEach(([id, key]) => { record[key] = existing ? (existing[key] || "") : ""; });
+}
+
+function lsGet(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
+function lsSet(key, val) { try { window.localStorage.setItem(key, val); } catch (e) {} }
+
+/* ---------- QR（端末内で作成。外部サービスへは送らない） ---------- */
+function makeQrDataUrl(full, short) {
+  const tryMake = (t) => {
+    try {
+      qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+      const qr = qrcode(0, 'L');
+      qr.addData(t);
+      qr.make();
+      return qr.createDataURL(4, 4);
+    } catch (e) { return ''; }
+  };
+  return tryMake(full) || (short ? tryMake(short) : '');
+}
+function shortQr(item) {
+  return `${item.name}\nMC:${item.chipNo || "-"}\n飼い主:${item.ownerName || ""} ${item.ownerTel || ""}`;
+}
+
+/* ---------- 画面切り替え（新ビュー対応） ---------- */
+const VIEW_NAMES = ['portal', 'sim', 'expiry', 'share', 'check', 'links', 'about'];
+const MENU_IDS = { portal: 'menuItemPortal', sim: 'menuItemSim', expiry: 'menuItemExpiry', share: 'menuItemShare', check: 'menuItemCheck', links: 'menuItemLinks', about: 'menuItemAbout' };
+
+function switchView(viewName) {
+  currentViewName = viewName;
+  VIEW_NAMES.forEach(v => {
+    const el = document.getElementById(v + 'View');
+    if (el) el.style.display = (v === viewName) ? 'block' : 'none';
+    const m = document.getElementById(MENU_IDS[v]);
+    if (m) m.classList.toggle('active-item', v === viewName);
+  });
+  if (viewName === 'portal') renderPortal();
+  if (viewName === 'sim') populateSimPetSelector();
+  if (viewName === 'expiry') { renderExpiryView(); renderDerivedAlerts(); }
+  if (viewName === 'share') renderShareView();
+  if (viewName === 'check') renderChecklist();
+  if (viewName === 'links') initLinks();
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+
+/* ---------- 文字サイズ ---------- */
+function applyLarge() {
+  const on = lsGet(UI_LARGE_KEY) === '1';
+  document.documentElement.classList.toggle('large', on);
+  const lbl = document.getElementById('largeLabel');
+  if (lbl) lbl.textContent = on ? '🔠 文字を元に戻す' : '🔠 文字を大きくする';
+}
+function toggleLarge() {
+  lsSet(UI_LARGE_KEY, lsGet(UI_LARGE_KEY) === '1' ? '0' : '1');
+  applyLarge();
+  closeMenu();
+}
+
+/* ---------- ワクチン期限の自動表示（接種日＋1年の目安） ---------- */
+function addYearsISO(ds, n) {
+  const d = new Date(ds + "T00:00:00");
+  if (isNaN(d.getTime())) return "";
+  d.setFullYear(d.getFullYear() + n);
+  const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${dd}`;
+}
+function getDerivedAlerts() {
+  const out = [];
+  getFamilyList().forEach(p => {
+    if (p.species === 'dog' && p.rabiesDate) {
+      const due = addYearsISO(p.rabiesDate, 1);
+      if (due) out.push({ petName: p.name, title: '狂犬病予防注射（年1回）', base: p.rabiesDate, due, note: '犬は毎年1回の接種が法律で定められています。' });
+    }
+    if ((p.species === 'dog' || p.species === 'cat') && p.vaccineDate) {
+      const due = addYearsISO(p.vaccineDate, 1);
+      if (due) out.push({ petName: p.name, title: '混合ワクチン（1年後を目安）', base: p.vaccineDate, due, note: '接種の間隔はワクチンの種類や年齢で異なります。かかりつけ病院の指示に従ってください。' });
+    }
+  });
+  return out;
+}
+function countUrgentAlerts() {
+  const own = getExpiryList().filter(item => {
+    const diff = getDaysUntil(item.dueDate);
+    const threshold = parseInt(item.remindDays || "14", 10);
+    return diff <= threshold;
+  }).length;
+  const auto = getDerivedAlerts().filter(a => getDaysUntil(a.due) <= 30).length;
+  return own + auto;
+}
+function renderDerivedAlerts() {
+  const box = document.getElementById('derivedAlerts');
+  if (!box) return;
+  const list = getDerivedAlerts().sort((a, b) => a.due.localeCompare(b.due));
+  if (!list.length) { box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="h-sub" style="margin-top:0;">🩺 ワクチンの予定（台帳の接種日から自動表示）<span class="tag-new">追加</span></div>` +
+    list.map((a, i) => {
+      const diff = getDaysUntil(a.due);
+      let cls = "auto-card", pill = `<span class="status-pill pill-ok">あと ${diff}日</span>`;
+      if (diff < 0) { cls += " expired"; pill = `<span class="status-pill pill-expired">⚠️ ${Math.abs(diff)}日超過</span>`; }
+      else if (diff <= 30) { cls += " soon"; pill = `<span class="status-pill pill-soon">⏰ あと${diff}日</span>`; }
+      return `<div class="${cls}">
+        <div class="expiry-top"><div><div style="font-size:0.75rem;color:#666;">🐾 ${escapeHtml(a.petName)}</div><div class="expiry-title">${escapeHtml(a.title)}</div></div>${pill}</div>
+        <div class="expiry-meta">前回の接種日：${escapeHtml(a.base)} ／ 次の目安：<strong>${escapeHtml(a.due)}</strong><br>${escapeHtml(a.note)}</div>
+        <div style="margin-top:8px;"><button class="btn-sm btn-blue" onclick="downloadDerivedIcs(${i})">📅 カレンダー通知</button></div>
+      </div>`;
+    }).join("") + `<div class="h-sub">⏰ 常備薬・備蓄品の期限</div>`;
+  window._derivedSorted = list;
+}
+function tryDownload(filename, text, mime) {
+  try {
+    const blob = new Blob([text], { type: mime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return true;
+  } catch (e) { return false; }
+}
+function downloadDerivedIcs(i) {
+  const a = (window._derivedSorted || [])[i];
+  if (!a) return;
+  const d = a.due.replace(/-/g, "");
+  const next = new Date(a.due + "T00:00:00"); next.setDate(next.getDate() + 1);
+  const dn = `${next.getFullYear()}${String(next.getMonth() + 1).padStart(2, '0')}${String(next.getDate()).padStart(2, '0')}`;
+  const summary = `【うちの子】${a.petName}：${a.title}`;
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//UchinokoFamilyPortal//JP", "BEGIN:VEVENT",
+    `UID:uchinoko-vac-${a.petName}-${d}@portal`, `DTSTAMP:${d}T000000Z`, `DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${dn}`,
+    `SUMMARY:${summary}`, `DESCRIPTION:前回接種 ${a.base}／${a.note}`, "BEGIN:VALARM", "TRIGGER:-P14D", "ACTION:DISPLAY", `DESCRIPTION:${summary}`, "END:VALARM",
+    "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  if (tryDownload(`ワクチン予定_${a.petName}.ics`, ics, "text/calendar;charset=utf-8")) showToast("カレンダー通知ファイル(.ics)を作成したよ！");
+  else showToast("この表示環境ではダウンロードできません");
+}
+
+/* ---------- 提示票（避難所用シート／病院サマリー／迷子ポスター） ---------- */
+function petLabel(p) { return (p.subtypeLabel || "").split(" ")[0] || SPECIES_JA[p.species] || ""; }
+function petUnit(p) { return p.species === 'bird' ? `${p.weight}羽` : `${p.weight}kg`; }
+function renderShareView() {
+  const list = getFamilyList();
+  const box = document.getElementById('sharePets');
+  if (!list.length) {
+    box.innerHTML = `<div class="note-small">先にポータルで「うちの子」を登録してください。</div>`;
+  } else {
+    box.innerHTML = list.map(p => `<label><input type="checkbox" class="sharePetChk" value="${escapeHtml(p.id)}" checked> 🐾 ${escapeHtml(p.name)}（${escapeHtml(petLabel(p))}）</label>`).join("");
+  }
+  onShareTypeChange();
+}
+function onShareTypeChange() {
+  const t = document.getElementById('shType').value;
+  document.getElementById('shLostFields').style.display = (t === 'lost') ? 'block' : 'none';
+  document.getElementById('shTplWrap').style.display = (t === 'shelter') ? 'block' : 'none';
+  const tp = SHELTER_TEMPLATES[document.getElementById('shTemplate').value];
+  document.getElementById('shTplNote').textContent = tp ? tp.note : "";
+}
+function jumpToShareForPet(petId) {
+  switchView('share');
+  document.querySelectorAll('.sharePetChk').forEach(c => { c.checked = (c.value === petId); });
+}
+function goShareFromCard() {
+  const id = viewingIdCardPetId;
+  closeIdCard();
+  jumpToShareForPet(id);
+}
+function presetLostPoster() {
+  switchView('share');
+  document.getElementById('shType').value = 'lost';
+  onShareTypeChange();
+}
+function getShareOpts() {
+  const g = id => document.getElementById(id).checked;
+  return { addr: g('shOptAddr'), ownerName: g('shOptOwnerName'), ownerTel: g('shOptOwnerTel'), sub: g('shOptSub'), chip: g('shOptChip'), hospital: g('shOptHospital'), med: g('shOptMed'), pers: g('shOptPers'), board: g('shOptBoard'), ins: g('shOptIns') };
+}
+function getSelectedPets() {
+  const ids = [...document.querySelectorAll('.sharePetChk:checked')].map(e => e.value);
+  return getFamilyList().filter(p => ids.includes(p.id));
+}
+function trRow(th, td) { return td ? `<tr><th>${th}</th><td>${td}</td></tr>` : ""; }
+function ownerRows(first, o) {
+  return trRow("飼い主", o.ownerName ? escapeHtml(first.ownerName || "未記入") : "") +
+    trRow("住所（避難前）", o.addr ? escapeHtml(first.ownerAddr || "未記入") : "") +
+    trRow("電話", o.ownerTel ? escapeHtml(first.ownerTel || "未記入") : "") +
+    trRow("第2連絡先", o.sub ? escapeHtml(first.subContact || "未記入") : "");
+}
+function vaccineText(p) {
+  const parts = [];
+  if (p.species === 'dog') parts.push(`狂犬病：${p.rabiesDate || "未記入"}`);
+  if (p.species === 'dog' || p.species === 'cat') parts.push(`混合：${p.vaccineDate || "未記入"}`);
+  return parts.join(" ／ ");
+}
+function medItemsText(p) {
+  const items = getExpiryList().filter(x => x.petId === p.id && (x.category === '常備薬' || x.category === '療法食・フード' || x.category === 'サプリメント'));
+  return items.map(x => `${escapeHtml(x.itemName)}（期限 ${escapeHtml(x.dueDate)}）`).join("<br>");
+}
+function petTableShelter(p, o) {
+  const flags = [p.prescriptionFood ? "療法食・専用食あり" : "", p.medication ? "常備薬・サプリあり" : ""].filter(Boolean).join("、");
+  const chipLine = o.chip ? `${escapeHtml(p.chipNo || "未記入")}（${escapeHtml(CHIPREG_JA[p.chipReg] || "登録状況は未確認")}）` : "";
+  const dogIds = p.species === 'dog' ? `鑑札：${escapeHtml(p.tagNo || "未記入")} ／ 注射済票：${escapeHtml(p.sealNo || "未記入")}` : "";
+  return `<table><tr><th class="pet-head" colspan="2">🐾 ${escapeHtml(p.name)}（${escapeHtml(petLabel(p))}）</th></tr>` +
+    trRow("品種・性別", escapeHtml([p.breed, SEX_JA[p.sex]].filter(Boolean).join(" ／ "))) +
+    trRow("体重・年齢", `${escapeHtml(petUnit(p))} ／ ${escapeHtml(p.birthDate ? calcAgeText(p.birthDate) : "年齢未記入")}`) +
+    trRow("ワクチン", escapeHtml(vaccineText(p))) +
+    trRow("ノミ・ダニ予防", escapeHtml(p.fleaTick || "")) +
+    trRow("鑑札・注射済票", dogIds) +
+    trRow("マイクロチップ", chipLine) +
+    (o.med ? trRow("食事・薬", escapeHtml(flags || "特記なし")) + trRow("アレルギー・投薬", escapeHtml(p.medMemo || "特記なし")) : "") +
+    (o.pers ? trRow("性格・注意", escapeHtml(p.personality || "特記なし")) : "") +
+    (o.board ? trRow("避難のかたち", escapeHtml(EVAC_JA[p.evacType] || "未定")) + trRow("預け先", escapeHtml(p.boardPlace || "")) : "") +
+    `</table>`;
+}
+function petTableHospital(p, o) {
+  const flags = [p.prescriptionFood ? "療法食・専用食あり" : "", p.medication ? "常備薬・サプリあり" : ""].filter(Boolean).join("、");
+  return `<table><tr><th class="pet-head" colspan="2">🐾 ${escapeHtml(p.name)}（${escapeHtml(petLabel(p))}）</th></tr>` +
+    trRow("品種・性別", escapeHtml([p.breed, SEX_JA[p.sex]].filter(Boolean).join(" ／ "))) +
+    trRow("体重・年齢", `${escapeHtml(petUnit(p))} ／ ${escapeHtml(p.birthDate ? calcAgeText(p.birthDate) : "年齢未記入")}`) +
+    (o.med ? trRow("食事・薬", escapeHtml(flags || "特記なし")) + trRow("今あげている薬・フード（期限登録分）", medItemsText(p)) + trRow("アレルギー・投薬メモ", escapeHtml(p.medMemo || "特記なし")) : "") +
+    (o.pers ? trRow("性格・注意", escapeHtml(p.personality || "特記なし")) : "") +
+    trRow("ワクチン", escapeHtml(vaccineText(p))) +
+    (o.chip ? trRow("マイクロチップ", escapeHtml(p.chipNo || "未記入")) : "") +
+    (o.hospital ? trRow("かかりつけ", escapeHtml([p.hospitalName, p.ticketNo ? `診察券 ${p.ticketNo}` : "", p.hospitalTel ? `TEL ${p.hospitalTel}` : ""].filter(Boolean).join(" ／ ") || "未記入")) + trRow("病院が使えない時", escapeHtml(p.hospDisaster || "")) : "") +
+    (o.ins ? trRow("ペット保険", escapeHtml(p.insurance || "未記入")) : "") +
+    `</table>`;
+}
+function buildShareQrText(type, sel, o) {
+  const first = sel[0] || {};
+  const head = type === 'shelter' ? "[ペット情報シート(避難所用)]" : "[病院提示サマリー(飼い主申告)]";
+  const lines = [head];
+  if (o.ownerName) lines.push(`飼い主:${first.ownerName || ""}`);
+  if (o.ownerTel) lines.push(`TEL:${first.ownerTel || ""}`);
+  sel.forEach(p => {
+    lines.push(`- ${p.name}(${petLabel(p)}) ${petUnit(p)}`);
+    if (o.chip && p.chipNo) lines.push(`  MC:${p.chipNo}`);
+    const v = vaccineText(p); if (v) lines.push(`  ワクチン ${v}`);
+    if (o.med) lines.push(`  薬/アレルギー:${p.medMemo || "なし"}`);
+  });
+  return lines.join("\n");
+}
+function generateShareSheet() {
+  const type = document.getElementById('shType').value;
+  const sel = getSelectedPets();
+  const prev = document.getElementById('sharePreview');
+  if (!sel.length) { showToast("対象のうちの子を選んでね"); return; }
+  const o = getShareOpts();
+  const first = sel[0];
+  const now = new Date().toLocaleDateString('ja-JP');
+  let html = "";
+
+  if (type === 'shelter') {
+    html = shelterSheetHtml(document.getElementById('shTemplate').value, sel, o, first, now);
+  } else if (type === 'hospital') {
+    const qr = makeQrDataUrl(buildShareQrText('hospital', sel, o), `${first.name}\nMC:${o.chip ? (first.chipNo || "-") : "-"}`);
+    html = `<div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><h2>🏥 動物病院 提示用サマリー</h2><span style="font-size:0.74rem;">作成日 ${escapeHtml(now)}</span></div>
+      <div class="sheet-foot" style="margin:4px 0 6px;"><strong>飼い主の申告</strong>にもとづく記載です。診断・指示ではありません。</div>
+      <table>${ownerRows(first, o)}</table>
+      ${sel.map(p => petTableHospital(p, o)).join("")}
+      <div class="sheet-qr">${qr ? `<img src="${qr}" alt="サマリーのQRコード">` : ""}<div class="sheet-foot">${qr ? "QRを読み取ると主な内容が文字で表示されます。" : ""}</div></div>
+      <div class="sheet-foot">うちの子ファミリーポータル</div>
+    </div>`;
+  } else {
+    const date = document.getElementById('shLostDate').value;
+    const place = document.getElementById('shLostPlace').value.trim();
+    const photo = first.photoData ? `<img class="poster-photo" src="${first.photoData}" alt="${escapeHtml(first.name)}の写真">` : `<div class="poster-photo" style="display:flex;align-items:center;justify-content:center;color:#666;">写真を台帳に登録すると<br>ここに載ります</div>`;
+    const tel = o.ownerTel ? (first.ownerTel || "") : "";
+    html = `<div class="poster">
+      <div class="poster-title">🔍 迷子のお知らせ</div>
+      ${photo}
+      <div class="poster-name">${escapeHtml(first.name)}（${escapeHtml(petLabel(first))}）</div>
+      <table>
+        ${trRow("特徴", escapeHtml(first.features || "（台帳の「迷子になった時の特徴」に入力すると載ります）"))}
+        ${trRow("体格", escapeHtml(petUnit(first)))}
+        ${o.chip ? trRow("マイクロチップ", first.chipNo ? "あり（装着済み）" : "未記入") : ""}
+        ${o.pers ? trRow("性格・注意", escapeHtml(first.personality || "")) : ""}
+        ${trRow("いなくなった日", escapeHtml(date))}
+        ${trRow("いなくなった場所", escapeHtml(place))}
+      </table>
+      <div style="font-size:0.95rem;font-weight:bold;">見かけたら、ご連絡ください</div>
+      ${o.ownerName ? `<div>${escapeHtml(first.ownerName || "")}</div>` : ""}
+      <div class="poster-tel">${tel ? "TEL " + escapeHtml(tel) : "（連絡先を載せる項目にチェックを入れてください）"}</div>
+      ${o.sub && first.subContact ? `<div>第2連絡先：${escapeHtml(first.subContact)}</div>` : ""}
+    </div>`;
+    if (sel.length > 1) showToast(`ポスターは最初の1頭（${first.name}）分を作りました`);
+  }
+
+  prev.innerHTML = html;
+  document.getElementById('shareActions').style.display = 'flex';
+  document.getElementById('shareNote').textContent = "個人情報を含みます。渡す相手を確認してから印刷・共有してください。";
+  prev.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function printShareSheet() {
+  try { window.print(); }
+  catch (e) { showToast("この表示環境では印刷できません。「文字をコピー」を使ってください"); }
+  document.getElementById('shareNote').textContent = "印刷画面が開かない環境では、ファイルをブラウザで直接開くか、画面を保存してください。";
+}
+function copyShareText() {
+  const txt = document.getElementById('sharePreview').innerText || "";
+  try {
+    navigator.clipboard.writeText(txt).then(() => showToast("文字をコピーしたよ！"), () => showToast("コピーできませんでした"));
+  } catch (e) { showToast("コピーできませんでした"); }
+}
+
+/* ---------- 備えチェック ---------- */
+function getCheckState() {
+  try { const raw = lsGet(CHECK_KEY); return raw ? (JSON.parse(raw) || {}) : {}; } catch (e) { return {}; }
+}
+function toggleCheck(id) {
+  const st = getCheckState();
+  st[id] = !st[id];
+  lsSet(CHECK_KEY, JSON.stringify(st));
+  renderChecklist();
+}
+function buildCheckGroups() {
+  const fam = getFamilyList();
+  const groups = [
+    { title: "🔖 身元を示す", items: [
+      { id: 'mc', t: 'マイクロチップを装着し、登録（変更登録を含む）まで済ませている' },
+      { id: 'tag', t: '迷子札を付けている（犬は鑑札と注射済票も）' } ] },
+    { title: "🩺 健康・しつけ", items: [
+      { id: 'vac', t: '狂犬病予防注射・ワクチンなど、必要な予防を済ませている' },
+      { id: 'crate', t: 'ケージやキャリーバッグに慣れている' },
+      { id: 'train', t: '「待て」やトイレなど、避難先で困らないしつけをしている' } ] },
+    { title: "🎒 備蓄・持ち出し", items: [
+      { id: 'stock', t: 'フード・水・トイレ用品を、少なくとも5日分（できれば7日分以上）備蓄している' },
+      { id: 'med', t: '常備薬・療法食は、予備を多めに持っている' },
+      { id: 'docs', t: '診察券・薬の情報・身分証カードをすぐ持ち出せる（画像や紙に保存）' } ] },
+    { title: "🏠 避難の計画", items: [
+      { id: 'shelter', t: '最寄りの避難所と、ペットの受け入れルールを確認した' },
+      { id: 'drill', t: '家族でペットを連れた避難の話し合い・訓練をした' },
+      { id: 'contact', t: '家族の連絡方法・集合場所を決めた' },
+      { id: 'alone', t: '留守中に災害が起きた場合の対応を決めた' },
+      { id: 'board', t: '親戚・友人など、一時的な預け先を複数探してある' } ] }
+  ];
+  const needExotic = fam.some(p => p.species === 'reptile' || p.subtype === 'large_bird' || p.subtype === 'marmot');
+  if (needExotic) {
+    groups.push({ title: "🦎 種類によって追加", items: [
+      { id: 'exotic', t: '犬猫・小鳥・小型のげっ歯類以外は避難所で受け入れが難しい場合があるため、預け先を先に確保した' },
+      { id: 'heat', t: '停電時の保温・温度管理の手段（カイロなど）を用意している' } ] });
+  }
+  return groups;
+}
+function renderChecklist() {
+  const groups = buildCheckGroups();
+  const st = getCheckState();
+  let total = 0, done = 0;
+  const html = groups.map(g => {
+    const rows = g.items.map(it => {
+      total++; const on = !!st[it.id]; if (on) done++;
+      return `<label class="chk-item ${on ? 'done' : ''}"><input type="checkbox" ${on ? 'checked' : ''} onchange="toggleCheck('${it.id}')"><span>${escapeHtml(it.t)}</span></label>`;
+    }).join("");
+    return `<div class="chk-group-title">${g.title}</div>${rows}`;
+  }).join("");
+  document.getElementById('chkList').innerHTML = html;
+  const pct = total ? Math.round(done * 100 / total) : 0;
+  document.getElementById('chkScore').textContent = `${done} / ${total}（${pct}%）`;
+  document.getElementById('chkBar').style.width = pct + "%";
+  document.getElementById('chkMsg').textContent = pct === 100 ? "すべて整っています。定期的に見直しましょう。" : "チェックの付いていない項目から、できるところを1つずつ進めましょう。";
+}
+
+/* ---------- 手続き・リンク ---------- */
+function initLinks() {
+  const saved = lsGet(MUNI_KEY) || "";
+  const inp = document.getElementById('linkMuni');
+  if (!inp.value) {
+    let m = saved;
+    if (!m) { const f = getFamilyList().find(p => p.muni); if (f) m = f.muni; }
+    inp.value = m || "";
+  }
+  renderLinkButtons();
+}
+function renderLinkButtons() {
+  const m = document.getElementById('linkMuni').value.trim();
+  const box = document.getElementById('linkBtns');
+  if (!m) { box.innerHTML = `<div class="note-small">市区町村名を入力すると、検索リンクが表示されます。</div>`; return; }
+  lsSet(MUNI_KEY, m);
+  const mk = (label, sub, q) => `<a class="link-btn" href="https://www.google.com/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}<small>${escapeHtml(sub)}</small></a>`;
+  box.innerHTML =
+    mk(`${m}：犬の登録・注射済票（オンライン申請）`, "窓口・オンライン申請・手数料の案内を探す", `${m} 犬の登録 狂犬病予防注射 オンライン申請`) +
+    mk(`${m}：避難所のペット受け入れ方針`, "同行避難のルール・ペットスペースの案内を探す", `${m} ペット 同行避難 避難所 受け入れ`) +
+    mk(`${m}：迷子・保護の届出`, "保健所・動物愛護センターの届出方法を探す", `${m} 迷子 ペット 届出 動物愛護センター`) +
+    mk(`${m}：マイクロチップ装着の補助`, "補助・助成がある自治体があります", `${m} マイクロチップ 装着 補助`);
+}
+
+/* ---------- データ管理（CSV・バックアップ・全削除） ---------- */
+const CSV_COLS = [['name', '名前'], ['species', '種類'], ['subtypeLabel', '体格タイプ'], ['weight', '体重/羽数'], ['birthDate', '生年月日'],
+  ['chipNo', 'マイクロチップ番号'], ['chipReg', 'MC登録状況'], ['rabiesDate', '狂犬病予防接種日'], ['vaccineDate', '混合ワクチン接種日'],
+  ['tagNo', '鑑札番号'], ['sealNo', '注射済票番号'], ['muni', '登録市区町村'], ['hospitalName', 'かかりつけ病院'], ['ticketNo', '診察券番号'],
+  ['hospitalTel', '病院電話'], ['medMemo', 'アレルギー・投薬'], ['insurance', 'ペット保険'], ['ownerName', '飼い主名'], ['ownerTel', '飼い主電話'],
+  ['subContact', '第2連絡先'], ['evacType', '避難のかたち'], ['boardPlace', '預け先'], ['features', '迷子用の特徴'], ['breed', '品種'], ['sex', '性別・手術'], ['ownerAddr', '飼い主の住所'], ['fleaTick', 'ノミ・ダニ予防']];
+function csvCell(v) { const s = String(v == null ? "" : v).replace(/"/g, '""'); return `"${s}"`; }
+function exportCsv() {
+  const rows = [CSV_COLS.map(c => csvCell(c[1])).join(",")];
+  getFamilyList().forEach(p => {
+    rows.push(CSV_COLS.map(([k]) => {
+      let v = p[k];
+      if (k === 'species') v = SPECIES_JA[p.species] || p.species;
+      if (k === 'chipReg') v = CHIPREG_JA[p.chipReg] || "";
+      if (k === 'evacType') v = EVAC_JA[p.evacType] || "";
+      if (k === 'sex') v = SEX_JA[p.sex] || "";
+      return csvCell(v);
+    }).join(","));
+  });
+  const text = rows.join("\r\n");
+  document.getElementById('aboutText').value = text;
+  const ok = tryDownload("uchinoko_ledger.csv", "﻿" + text, "text/csv;charset=utf-8");
+  document.getElementById('aboutDataNote').textContent = (ok ? "CSVを書き出しました。" : "この表示環境ではダウンロードできないため、下の欄に表示しました（コピーして保存できます）。") + " 個人情報を含むため取り扱いにご注意ください。";
+}
+function exportBackupFromAbout() {
+  const payload = { family: getFamilyList(), expiry: getExpiryList() };
+  document.getElementById('aboutText').value = JSON.stringify(payload, null, 2);
+  document.getElementById('aboutDataNote').textContent = "バックアップを表示しました。コピーして保存してください。復元は、ファミリーポータル画面の「テキストから復元」で行えます。";
+}
+let _wipeArmed = false;
+function wipeAllData() {
+  const btn = document.getElementById('btnWipe');
+  if (!_wipeArmed) {
+    _wipeArmed = true;
+    btn.textContent = "もう一度押すと、全データを削除します";
+    setTimeout(() => { _wipeArmed = false; btn.textContent = "🗑 全データを削除"; }, 5000);
+    return;
+  }
+  _wipeArmed = false;
+  btn.textContent = "🗑 全データを削除";
+  setFamilyList([]);
+  setExpiryList([]);
+  try { [CHECK_KEY, MUNI_KEY, LEGACY_STORAGE_KEY].forEach(k => window.localStorage.removeItem(k)); } catch (e) {}
+  document.getElementById('aboutText').value = "";
+  showToast("この端末のデータをすべて削除しました");
+}
+applyLarge();
+/* ★ 改善提案版：追加機能（ここまで） */
+
+
+window.addEventListener('DOMContentLoaded', () => {
+  updateSubtypeAndUnit();
+  updateModalSubtype(false);
+  renderPortal();
+});
+updateSubtypeAndUnit();
+updateModalSubtype(false);
+renderPortal();
+</script>
+</body>
+</html>
