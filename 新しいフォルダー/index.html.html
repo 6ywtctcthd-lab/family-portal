@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>うちの子ファミリーポータル｜愛玩動物看護師監修・ペット台帳＆防災ケア</title>
+<style>
+  :root {
+    --primary: #2b593f;
+    --primary-dark: #1f422e;
+    --accent: #e89f3c;
+    --danger: #c93b2b;
+    --info: #1f6fa8;
+    --bg: #f7f5f0;
+    --card: #ffffff;
+    --border: #e2e7e4;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: #2b2b2b; margin: 0; padding: 14px; }
+  .container { max-width: 560px; margin: 0 auto; background: var(--card); border-radius: 18px; padding: 18px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); position: relative; }
+
+  /* ヘッダー＆右上のメニューボタン */
+  .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 14px; border-bottom: 1px solid #edf1ef; padding-bottom: 12px; }
+  .brand-badge { display: inline-block; background: #e8f1ec; color: var(--primary); font-size: 0.7rem; font-weight: bold; padding: 2px 9px; border-radius: 999px; margin-bottom: 3px; }
+  h1 { font-size: 1.24rem; color: var(--primary); margin: 2px 0; }
+  .subtitle { font-size: 0.76rem; color: #666; margin: 0; }
+  .menu-trigger-wrap { position: relative; flex-shrink: 0; }
+  .btn-menu { background: #f2f6f3; color: var(--primary); border: 1px solid #d5e0d9; border-radius: 10px; padding: 8px 12px; font-size: 0.84rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+  .btn-menu:hover { background: #e6efe9; }
+  .alert-dot { display: inline-block; background: var(--danger); color: #fff; font-size: 0.7rem; padding: 1px 6px; border-radius: 999px; }
+
+  /* ドロップダウンメニュー */
+  .menu-dropdown { display: none; position: absolute; right: 0; top: 44px; width: 248px; background: #fff; border: 1px solid #dce3df; border-radius: 14px; box-shadow: 0 10px 26px rgba(0,0,0,0.14); padding: 8px; z-index: 900; }
+  .menu-dropdown.open { display: block; }
+  .menu-group-label { font-size: 0.7rem; font-weight: bold; color: #888; padding: 6px 10px 4px; }
+  .menu-item { width: 100%; text-align: left; background: transparent; border: none; border-radius: 9px; padding: 9px 10px; font-size: 0.84rem; font-weight: bold; color: #2b2b2b; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .menu-item:hover { background: #f3f7f4; }
+  .menu-item.active-item { background: #e8f1ec; color: var(--primary); }
+  .menu-divider { height: 1px; background: #edf1ef; margin: 6px 0; }
+
+  /* サブツール画面の「ポータルへ戻る」バー */
+  .sub-header-bar { display: flex; justify-content: space-between; align-items: center; background: #f3f7f4; border: 1px solid #dce6e0; border-radius: 10px; padding: 8px 12px; margin-bottom: 14px; }
+  .sub-screen-title { font-size: 0.88rem; font-weight: bold; color: var(--primary); }
+  .btn-back-portal { background: #fff; color: var(--primary); border: 1px solid #c6d4cc; border-radius: 8px; padding: 5px 10px; font-size: 0.78rem; font-weight: bold; cursor: pointer; }
+  .btn-back-portal:hover { background: #e8f1ec; }
+
+  /* 共通フォーム・ボタン */
+  .form-group { margin-bottom: 12px; }
+  label { display: block; font-weight: bold; font-size: 0.85rem; margin-bottom: 5px; color: #444; }
+  select, input[type="number"], input[type="text"], input[type="date"], textarea {
+    width: 100%; padding: 10px; border: 1px solid #d5dcd8; border-radius: 8px; font-size: 0.92rem; box-sizing: border-box; background: #fff; font-family: inherit;
+  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .age-badge { font-size: 0.78rem; color: var(--primary); font-weight: bold; margin-top: 4px; min-height: 1.1em; }
+  .checkbox-group { display: flex; flex-direction: column; gap: 8px; background: #f4f8f5; padding: 11px; border-radius: 8px; }
+  .checkbox-group label { font-weight: normal; display: flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; font-size: 0.86rem; }
+
+  .btn-primary { width: 100%; background: var(--primary); color: #fff; border: none; padding: 13px; font-size: 0.96rem; font-weight: bold; border-radius: 10px; cursor: pointer; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-accent { width: 100%; background: var(--accent); color: #fff; border: none; padding: 12px; font-size: 0.92rem; font-weight: bold; border-radius: 10px; cursor: pointer; }
+  .btn-sm { padding: 7px 10px; border-radius: 8px; border: none; font-size: 0.78rem; font-weight: bold; cursor: pointer; }
+  .btn-green { background: var(--primary); color: #fff; }
+  .btn-orange { background: var(--accent); color: #fff; }
+  .btn-red { background: var(--danger); color: #fff; }
+  .btn-blue { background: var(--info); color: #fff; }
+  .btn-soft { background: #eef3f0; color: var(--primary); }
+  .btn-del { background: #f5e6e6; color: #b53636; }
+
+  /* ポータルサマリーバー */
+  .portal-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .stat-box { background: #f5f8f6; border: 1px solid #e1e8e4; border-radius: 10px; padding: 9px 6px; text-align: center; }
+  .stat-num { font-size: 1.15rem; font-weight: bold; color: var(--primary); }
+  .stat-num.warn { color: var(--danger); }
+  .stat-label { font-size: 0.7rem; color: #666; margin-top: 2px; }
+
+  /* ファミリーカード */
+  .family-list { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+  .family-card { border: 1px solid var(--border); border-radius: 14px; padding: 14px; background: #fbfcfb; }
+  .family-top { display: flex; gap: 12px; align-items: flex-start; }
+  .pet-photo-wrap { width: 78px; height: 78px; border-radius: 12px; background: #e9efec; flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1px solid #d5e0da; cursor: pointer; }
+  .pet-photo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pet-photo-placeholder { font-size: 0.7rem; color: #5b7065; text-align: center; padding: 4px; line-height: 1.3; }
+  .family-body { flex: 1; min-width: 0; }
+  .family-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 6px; }
+  .family-name { font-size: 1.08rem; font-weight: bold; color: var(--primary); }
+  .family-meta { font-size: 0.82rem; color: #555; line-height: 1.5; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .mini-tag { font-size: 0.72rem; background: #e8f0ec; color: var(--primary); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+  .mini-tag.warn { background: #fdecea; color: var(--danger); }
+  .family-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e3e8e5; }
+
+  /* 期限アラートカード */
+  .alert-banner { background: #fff4e5; border-left: 4px solid #ff9800; padding: 10px 12px; border-radius: 8px; font-size: 0.82rem; color: #7a4100; margin-bottom: 12px; line-height: 1.45; }
+  .expiry-card { border: 1px solid var(--border); border-left: 5px solid var(--primary); border-radius: 10px; padding: 12px; background: #fff; margin-bottom: 10px; }
+  .expiry-card.expired { border-left-color: var(--danger); background: #fff8f7; }
+  .expiry-card.soon { border-left-color: #f59e0b; background: #fffdf5; }
+  .expiry-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .expiry-title { font-weight: bold; font-size: 0.95rem; color: #222; }
+  .status-pill { font-size: 0.72rem; font-weight: bold; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .pill-ok { background: #e6f4ea; color: #1e6e38; }
+  .pill-soon { background: #fef3c7; color: #92400e; }
+  .pill-expired { background: #fee2e2; color: #b91c1c; }
+  .expiry-meta { font-size: 0.8rem; color: #555; margin-top: 5px; line-height: 1.45; }
+
+  /* シミュレーター結果 */
+  .result { margin-top: 18px; border-top: 2px dashed #e0e0e0; padding-top: 14px; display: none; }
+  .res-card { background: #f8faf9; border-left: 4px solid var(--primary); padding: 11px; border-radius: 8px; margin-bottom: 9px; }
+  .res-title { font-size: 0.82rem; color: #666; }
+  .res-val { font-size: 1.1rem; font-weight: bold; color: #222; margin-top: 2px; }
+  .nurse-box { background: #fff4e5; border-left: 4px solid #ff9800; padding: 12px; border-radius: 8px; font-size: 0.84rem; color: #8a4b00; margin-top: 10px; line-height: 1.5; }
+
+  .empty-state { text-align: center; color: #777; font-size: 0.88rem; padding: 24px 12px; background: #f9fafb; border-radius: 12px; line-height: 1.55; }
+  .backup-box { margin-top: 18px; padding-top: 14px; border-top: 1px dashed #e0e0e0; }
+  .backup-note { font-size: 0.76rem; color: #777; margin-top: 6px; line-height: 1.4; }
+
+  /* モーダル */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 1000; overflow-y: auto; }
+  .modal-box { background: #fff; border-radius: 16px; width: 100%; max-width: 500px; padding: 18px; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.22); }
+  .modal-title { font-size: 1.08rem; font-weight: bold; color: var(--primary); margin: 0 0 10px 0; }
+  .section-divider { font-size: 0.8rem; font-weight: bold; color: var(--primary); background: #f0f6f2; padding: 6px 10px; border-radius: 6px; margin: 12px 0 9px 0; }
+
+  /* 全画面 緊急時身分証カード */
+  .idcard-overlay { position: fixed; inset: 0; background: #1d2b24; display: none; flex-direction: column; align-items: center; justify-content: flex-start; padding: 14px; z-index: 1100; overflow-y: auto; }
+  .idcard-topbar { width: 100%; max-width: 520px; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; color: #fff; flex-wrap: wrap; }
+  .idcard-sheet { width: 100%; max-width: 520px; background: #fffef9; border-radius: 20px; border: 3px solid var(--danger); padding: 18px; box-sizing: border-box; box-shadow: 0 12px 32px rgba(0,0,0,0.35); }
+  .idcard-badge { display: inline-block; background: var(--danger); color: #fff; font-size: 0.74rem; font-weight: bold; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.04em; }
+  .idcard-hero { display: flex; gap: 14px; align-items: center; margin-top: 12px; padding-bottom: 14px; border-bottom: 2px solid #ece6d8; }
+  .idcard-photo { width: 90px; height: 90px; border-radius: 14px; background: #eef2ef; border: 2px solid var(--primary); flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .idcard-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .idcard-name { font-size: 1.4rem; font-weight: bold; color: #1f2923; margin: 0 0 4px 0; }
+  .idcard-sub { font-size: 0.85rem; color: #555; line-height: 1.45; }
+  .idcard-grid { display: grid; grid-template-columns: 1fr; gap: 9px; margin-top: 12px; }
+  .idcard-item { background: #f8f6f0; border-radius: 10px; padding: 9px 12px; border-left: 4px solid var(--primary); }
+  .idcard-item.warn { background: #fff5f4; border-left-color: var(--danger); }
+  .idcard-item.owner { background: #f2f7fb; border-left-color: var(--info); }
+  .idcard-label { font-size: 0.74rem; font-weight: bold; color: #666; margin-bottom: 2px; }
+  .idcard-val { font-size: 0.94rem; font-weight: bold; color: #222; white-space: pre-line; line-height: 1.45; }
+  .qr-box { margin-top: 12px; padding: 11px; background: #fff; border: 1px dashed #ccc; border-radius: 12px; display: flex; align-items: center; gap: 12px; }
+  .qr-box img { width: 100px; height: 100px; flex-shrink: 0; border-radius: 6px; background: #f4f4f4; }
+  .qr-desc { font-size: 0.76rem; color: #555; line-height: 1.45; }
+  .idcard-footer { margin-top: 12px; font-size: 0.74rem; color: #777; text-align: center; }
+
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #222; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 0.84rem; display: none; z-index: 1200; }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- トップヘッダー＆右上のメニュー -->
+  <div class="top-bar">
+    <div>
+      <span class="brand-badge">愛玩動物看護師監修｜ファミリーポータル</span>
+      <h1>🐾 うちの子ファミリーポータル</h1>
+      <p class="subtitle">うちの子台帳・緊急時身分証・備蓄＆期限ケア</p>
+    </div>
+
+    <div class="menu-trigger-wrap" id="menuWrap">
+      <button class="btn-menu" onclick="toggleMenu(event)">
+        ☰ メニュー <span class="alert-dot" id="menuAlertDot" style="display:none;">0</span>
+      </button>
+      <div class="menu-dropdown" id="menuDropdown">
+        <div class="menu-group-label">メイン台帳</div>
+        <button class="menu-item active-item" id="menuItemPortal" onclick="selectMenuView('portal')">
+          <span>🏡 ファミリーポータル</span>
+          <span style="font-size:0.75rem; color:#666;" id="menuFamilyCount">0頭/羽</span>
+        </button>
+        <button class="menu-item" onclick="selectMenuView('register')">
+          <span>＋ 新しいうちの子を登録</span>
+        </button>
+
+        <div class="menu-divider"></div>
+        <div class="menu-group-label">サブツール（ポータル連携）</div>
+        <button class="menu-item" id="menuItemSim" onclick="selectMenuView('sim')">
+          <span>🎒 防災備蓄算出</span>
+        </button>
+        <button class="menu-item" id="menuItemExpiry" onclick="selectMenuView('expiry')">
+          <span>⏰ 期限通知・カレンダー</span>
+          <span class="alert-dot" id="menuExpiryBadge" style="display:none;">0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       メイン画面：ファミリーポータル（常時主役）
+       ========================================================= -->
+  <div id="portalView">
+    <div class="portal-summary">
+      <div class="stat-box">
+        <div class="stat-num" id="statFamilyNum">0</div>
+        <div class="stat-label">登録ファミリー</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statKarteReady">0</div>
+        <div class="stat-label">緊急カルテ整備済</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statAlertNum">0</div>
+        <div class="stat-label">期限見直し要確認</div>
+      </div>
+    </div>
+
+    <div id="portalAlertBanner" class="alert-banner" style="display:none;"></div>
+
+    <button class="btn-primary" onclick="openPetFormModal(null)">＋ 新しい「うちの子」をポータルに登録する</button>
+
+    <div class="family-list" id="familyList"></div>
+
+    <div class="backup-box">
+      <label>台帳データの引き継ぎ・バックアップ</label>
+      <div style="display:flex; gap:8px; margin-bottom:8px;">
+        <button class="btn-sm btn-soft" onclick="exportBackup()">バックアップを表示</button>
+        <button class="btn-sm btn-soft" onclick="importBackup()">テキストから復元</button>
+      </div>
+      <textarea id="backupText" rows="2" placeholder="バックアップデータをここに表示・貼り付けできます"></textarea>
+      <div class="backup-note" id="storageStatus"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       サブツール①：防災備蓄シミュレーター（メニュー／カードから遷移）
+       ========================================================= -->
+  <div id="simView" style="display:none;">
+    <div class="sub-header-bar">
+      <span class="sub-screen-title">🎒 サブツール：防災備蓄算出</span>
+      <button class="btn-back-portal" onclick="switchView('portal')">← ファミリーポータルへ戻る</button>
+    </div>
+
+    <div class="form-group" style="background:#f1f6f3; padding:11px; border-radius:10px;">
+      <label style="color:var(--primary);">🏡 ポータル登録済みの子から条件を自動反映</label>
+      <select id="simPetSelector" onchange="onSelectSimPet()">
+        <option value="">（新規・未登録の子として手入力で試算する）</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>うちの子のお名前</label>
+      <input type="text" id="petName" placeholder="例：むぎちゃん" value="むぎ">
+    </div>
+
+    <div class="form-group">
+      <label>ペットの種類</label>
+      <select id="species" onchange="updateSubtypeAndUnit()">
+        <option value="dog">犬</option>
+        <option value="cat">猫</option>
+        <option value="bird">鳥</option>
+        <option value="small">小動物</option>
+        <option value="reptile">は虫類</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>種類・体格タイプ</label>
+      <select id="subtype" onchange="applySubtypePreset()"></select>
+    </div>
+
+    <div class="row-2">
+      <div class="form-group">
+        <label id="weightLabel">体重（kg）</label>
+        <input type="number" id="weight" step="0.1" value="5.0" min="0.01">
+      </div>
+      <div class="form-group">
+        <label>生年月日（年齢自動計算）</label>
+        <input type="date" id="birthDate" onchange="renderAgeLabel()">
+        <div class="age-badge" id="ageDisplay"></div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>想定する備蓄日数</label>
+      <select id="days">
+        <option value="7">7日間（最低限の避難・在宅備蓄）</option>
+        <option value="14">14日間（物流停止に備える安心備蓄）</option>
+        <option value="30">30日間（長期在宅・入手困難に備える万全備蓄）</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>医療・食事の特別ケア</label>
+      <div class="checkbox-group">
+        <label><input type="checkbox" id="prescriptionFood"> 療法食・専用フードを食べている（＋7日分の予備を追加）</label>
+        <label><input type="checkbox" id="medication"> 常備薬・サプリがある（＋7日分の予備を追加）</label>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="calculate()">必要な備蓄量を算出する</button>
+
+    <div class="result" id="resultArea">
+      <h2 style="font-size:1.05rem; color:var(--primary);" id="resultTitle"></h2>
+      <div class="res-card">
+        <div class="res-title">💧 飲み水（洗浄・予備含む）</div>
+        <div class="res-val" id="waterRes"></div>
+      </div>
+      <div class="res-card">
+        <div class="res-title">🍚 主食フード・備蓄食目安</div>
+        <div class="res-val" id="foodRes"></div>
+      </div>
+      <div class="res-card">
+        <div class="res-title">🧻 ペットシーツ・衛生シート目安</div>
+        <div class="res-val" id="sheetRes"></div>
+      </div>
+      <div class="res-card" id="medCard" style="display:none; border-left-color:var(--danger);">
+        <div class="res-title">💊 常備薬・療法食の安全ストック</div>
+        <div class="res-val" id="medRes"></div>
+      </div>
+      <div class="nurse-box" id="adviceBox"></div>
+
+      <button class="btn-accent" style="margin-top:10px;" onclick="saveSimToPortal()">🏡 この内容でファミリーポータルへ登録・更新する</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       サブツール②：常備薬・サプリ・備蓄品の期限見直し＆通知センター
+       ========================================================= -->
+  <div id="expiryView" style="display:none;">
+    <div class="sub-header-bar">
+      <span class="sub-screen-title">⏰ サブツール：期限通知・カレンダー</span>
+      <button class="btn-back-portal" onclick="switchView('portal')">← ファミリーポータルへ戻る</button>
+    </div>
+
+    <p style="font-size:0.83rem; color:#666; margin-top:0; line-height:1.45;">
+      常備薬・サプリメント・療法食・防災用フードや水の期限を登録すると、見直し時期を自動判定します。「📅 カレンダー通知」を押すとスマホやPCの標準カレンダーに事前通知を登録できます。
+    </p>
+
+    <div style="background:#f5f8f6; border:1px solid #dfe7e2; border-radius:12px; padding:13px; margin-bottom:16px;">
+      <div style="font-weight:bold; font-size:0.9rem; color:var(--primary); margin-bottom:10px;">＋ 新しい期限アイテムを登録</div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>対象のうちの子</label>
+          <select id="expPetId"></select>
+        </div>
+        <div class="form-group">
+          <label>カテゴリ</label>
+          <select id="expCategory">
+            <option value="常備薬">💊 常備薬・処方薬</option>
+            <option value="サプリメント">🌿 サプリメント</option>
+            <option value="療法食・フード">🍚 療法食・主食フード</option>
+            <option value="防災備蓄（水・用品）">🎒 防災備蓄（水・シート等）</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>品名・お薬名</label>
+        <input type="text" id="expItemName" placeholder="例：心臓のお薬（朝晩用）／フィラリア予防薬／備蓄用2L水">
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>使用期限・賞味期限</label>
+          <input type="date" id="expDueDate">
+        </div>
+        <div class="form-group">
+          <label>見直し通知のタイミング</label>
+          <select id="expRemindDays">
+            <option value="7">期限の7日前</option>
+            <option value="14" selected>期限の14日前（推奨）</option>
+            <option value="30">期限の30日前（病院処方向け）</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>メモ（残量・購入先・病院処方など）</label>
+        <input type="text" id="expMemo" placeholder="例：残り10日分になったら〇〇動物病院で再処方">
+      </div>
+      <button class="btn-primary" onclick="addExpiryItem()">期限リストに追加する</button>
+    </div>
+
+    <div id="expiryList"></div>
+  </div>
+</div>
+
+<!-- =========================================================
+     モーダル：うちの子台帳 登録・編集（基本情報＋医療カルテ＋緊急連絡先）
+     ========================================================= -->
+<div class="modal-backdrop" id="petFormModal">
+  <div class="modal-box">
+    <h3 class="modal-title" id="petFormModalTitle">🏡 うちの子台帳の登録・編集</h3>
+
+    <div class="section-divider">🐾 1. 基本プロフィール（戸籍・個体情報）</div>
+    <div class="form-group">
+      <label>うちの子のお名前 *</label>
+      <input type="text" id="mPetName" placeholder="例：むぎ">
+    </div>
+    <div class="form-group">
+      <label>ペットの種類</label>
+      <select id="mSpecies" onchange="updateModalSubtype(false)">
+        <option value="dog">犬</option>
+        <option value="cat">猫</option>
+        <option value="bird">鳥</option>
+        <option value="small">小動物</option>
+        <option value="reptile">は虫類</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>種類・体格タイプ</label>
+      <select id="mSubtype" onchange="applyModalPreset()"></select>
+    </div>
+    <div class="row-2">
+      <div class="form-group">
+        <label id="mWeightLabel">体重（kg）</label>
+        <input type="number" id="mWeight" step="0.1" value="5.0" min="0.01">
+      </div>
+      <div class="form-group">
+        <label>生年月日（年齢自動計算）</label>
+        <input type="date" id="mBirthDate" onchange="renderModalAge()">
+        <div class="age-badge" id="mAgeDisplay"></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>想定する備蓄日数（デフォルト設定）</label>
+      <select id="mDays">
+        <option value="7">7日間</option>
+        <option value="14">14日間</option>
+        <option value="30">30日間</option>
+      </select>
+    </div>
+    <div class="checkbox-group">
+      <label><input type="checkbox" id="mPrescriptionFood"> 療法食・専用フードを食べている</label>
+      <label><input type="checkbox" id="mMedication"> 常備薬・サプリがある</label>
+    </div>
+
+    <div class="section-divider">🏥 2. 医療カルテ・個体識別（マイクロチップ・病院）</div>
+    <div class="form-group">
+      <label>マイクロチップ番号（15桁など）</label>
+      <input type="text" id="mChipNo" placeholder="例：392145000123456">
+    </div>
+    <div class="form-group">
+      <label>かかりつけ動物病院名</label>
+      <input type="text" id="mHospitalName" placeholder="例：〇〇どうぶつ病院">
+    </div>
+    <div class="row-2">
+      <div class="form-group">
+        <label>病院の診察券番号</label>
+        <input type="text" id="mTicketNo" placeholder="例：A-1042">
+      </div>
+      <div class="form-group">
+        <label>病院の電話番号</label>
+        <input type="text" id="mHospitalTel" placeholder="例：03-xxxx-xxxx">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>アレルギー・投薬メモ</label>
+      <textarea id="mMedMemo" rows="2" placeholder="例：鶏肉アレルギーあり／朝晩に心臓の薬1錠ずつ"></textarea>
+    </div>
+    <div class="form-group">
+      <label>性格・注意点（怖がり・噛み癖・保定方法など）</label>
+      <textarea id="mPersonality" rows="2" placeholder="例：初対面の人や大きな音で怖がり／保定時に噛み癖あり・洗濯ネット推奨"></textarea>
+    </div>
+
+    <div class="section-divider">📞 3. 飼い主・緊急連絡先（家族のもとへ戻るため）</div>
+    <div class="row-2">
+      <div class="form-group">
+        <label>飼い主のお名前</label>
+        <input type="text" id="mOwnerName" placeholder="例：宮本 環">
+      </div>
+      <div class="form-group">
+        <label>飼い主の電話番号</label>
+        <input type="text" id="mOwnerTel" placeholder="例：090-xxxx-xxxx">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>第2連絡先（ご家族・ご友人など）</label>
+      <input type="text" id="mSubContact" placeholder="例：母（宮本） 080-xxxx-xxxx">
+    </div>
+    <div class="form-group">
+      <label>緊急時の預け先・同行避難メモ</label>
+      <textarea id="mShelterMemo" rows="2" placeholder="例：飼い主と連絡がつかない場合は〇〇動物病院または第2連絡先へ連絡希望"></textarea>
+    </div>
+
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button class="btn-primary" style="flex:1;" onclick="savePetModal()">ポータルに保存する</button>
+      <button class="btn-del" style="padding:12px 16px; border-radius:10px; font-weight:bold; border:none; cursor:pointer;" onclick="closePetFormModal()">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     全画面 緊急時身分証カード（オフライン画像保存＆QRコード）
+     ========================================================= -->
+<div class="idcard-overlay" id="idCardOverlay">
+  <div class="idcard-topbar">
+    <span style="font-size:0.9rem; font-weight:bold;">🆘 緊急時 うちの子身分証カード</span>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-sm btn-orange" onclick="downloadIdCardImage()">📥 画像として保存</button>
+      <button class="btn-sm" style="background:#fff; color:#1d2b24;" onclick="closeIdCard()">✕ 閉じる</button>
+    </div>
+  </div>
+  <div class="idcard-sheet" id="idCardContent"></div>
+</div>
+
+<input type="file" id="photoFileInput" accept="image/*" style="display:none;" onchange="handlePhotoSelected(event)">
+<div class="toast" id="toast"></div>
+
+<script>
+const FAMILY_STORAGE_KEY = "uchinoko_family_portal_v2";
+const LEGACY_STORAGE_KEY = "uchinoko_bousai_family_v1";
+const EXPIRY_STORAGE_KEY = "uchinoko_expiry_items_v1";
+
+let memoryFamilyList = [];
+let memoryExpiryList = [];
+let isStorageAvailable = true;
+let uploadingPetId = null;
+let editingPetId = null;
+let viewingIdCardPetId = null;
+let currentViewName = "portal";
+
+const subtypeOptions = {
+  dog: [
+    { value: "small_dog", label: "小型犬 体重3kg~8kg（ミニチュアダックスフンド、トイプードルなど）", defaultVal: 5.0, step: 0.1 },
+    { value: "medium_dog", label: "中型犬 体重8kg~18kg（ミニチュアシュナウザー、フレンチブルドッグなど）", defaultVal: 12.0, step: 0.1 },
+    { value: "large_dog", label: "大型犬 体重25kg~45kg（グレートピレニーズ、ゴールデンレトリバーなど）", defaultVal: 32.0, step: 0.1 }
+  ],
+  cat: [
+    { value: "small_cat", label: "小型猫 体重2.5kg~4kg（シンガプーラ、マンチカンなど）", defaultVal: 3.2, step: 0.1 },
+    { value: "medium_cat", label: "中型猫 体重4kg~6kg（雑種、スコティッシュフォールド、アメリカンショートヘアなど）", defaultVal: 4.8, step: 0.1 },
+    { value: "large_cat", label: "大型猫 体重6kg~10kg（メインクーン、ノルウェージャンフォレストキャット、ラグドールなど）", defaultVal: 7.5, step: 0.1 }
+  ],
+  bird: [
+    { value: "finch_buncho", label: "小型鳥 体重25g~40g（ブンチョウ、セキセイインコなど / 1羽）", defaultVal: 1, step: 1 },
+    { value: "medium_bird", label: "中型鳥 体重80g~150g（オカメインコ、コザクラインコなど / 1羽）", defaultVal: 1, step: 1 },
+    { value: "large_bird", label: "大型鳥 体重350g~550g（ヨウム、タイハクオウムなど / 1羽）", defaultVal: 1, step: 1 }
+  ],
+  small: [
+    { value: "rabbit", label: "うさぎ 体重1.2kg~2.5kg（ネザーランドドワーフ、ホーランドロップなど）", defaultVal: 1.6, step: 0.1 },
+    { value: "hamster", label: "ハムスター 体重0.03kg~0.2kg（ゴールデン、ジャンガリアンなど）", defaultVal: 0.12, step: 0.01 },
+    { value: "guinea_pig", label: "モルモット 体重0.7kg~1.2kg（イングリッシュ、スキニーなど）", defaultVal: 0.9, step: 0.05 },
+    { value: "chinchilla", label: "チンチラ 体重0.4kg~0.8kg", defaultVal: 0.55, step: 0.05 },
+    { value: "degu", label: "デグー 体重0.15kg~0.3kg", defaultVal: 0.22, step: 0.01 },
+    { value: "marmot", label: "マーモット 体重3.0kg~6.0kg", defaultVal: 4.0, step: 0.1 }
+  ],
+  reptile: [
+    { value: "lizard", label: "トカゲ類（ヒョウモントカゲモドキ、フトアゴヒゲトカゲなど）", defaultVal: 0.25, step: 0.05 },
+    { value: "snake", label: "ヘビ類（ボールパイソン、コーンスネークなど）", defaultVal: 0.8, step: 0.05 }
+  ]
+};
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2600);
+}
+
+function toggleMenu(event) {
+  event.stopPropagation();
+  document.getElementById('menuDropdown').classList.toggle('open');
+}
+
+function closeMenu() {
+  const dd = document.getElementById('menuDropdown');
+  if (dd) dd.classList.remove('open');
+}
+
+document.addEventListener('click', (e) => {
+  const wrap = document.getElementById('menuWrap');
+  if (wrap && !wrap.contains(e.target)) closeMenu();
+});
+
+function selectMenuView(action) {
+  closeMenu();
+  if (action === 'register') {
+    switchView('portal');
+    openPetFormModal(null);
+    return;
+  }
+  switchView(action);
+}
+
+function switchView(viewName) {
+  currentViewName = viewName;
+  document.getElementById('portalView').style.display = viewName === 'portal' ? 'block' : 'none';
+  document.getElementById('simView').style.display = viewName === 'sim' ? 'block' : 'none';
+  document.getElementById('expiryView').style.display = viewName === 'expiry' ? 'block' : 'none';
+
+  document.getElementById('menuItemPortal').classList.toggle('active-item', viewName === 'portal');
+  document.getElementById('menuItemSim').classList.toggle('active-item', viewName === 'sim');
+  document.getElementById('menuItemExpiry').classList.toggle('active-item', viewName === 'expiry');
+
+  if (viewName === 'portal') renderPortal();
+  if (viewName === 'sim') populateSimPetSelector();
+  if (viewName === 'expiry') renderExpiryView();
+}
+
+function calcAgeText(birthDateStr) {
+  if (!birthDateStr) return "";
+  const birth = new Date(birthDateStr + "T00:00:00");
+  if (isNaN(birth.getTime())) return "";
+  const now = new Date();
+  if (birth > now) return "（未来の日付です）";
+  let years = now.getFullYear() - birth.getFullYear();
+  let months = now.getMonth() - birth.getMonth();
+  if (now.getDate() < birth.getDate()) months -= 1;
+  if (months < 0) { years -= 1; months += 12; }
+  if (years <= 0) return `${Math.max(0, months)}ヶ月`;
+  return `${years}歳${months}ヶ月`;
+}
+
+/* =========================================================
+   ストレージ管理
+   ========================================================= */
+function getFamilyList() {
+  try {
+    let raw = window.localStorage.getItem(FAMILY_STORAGE_KEY);
+    if (!raw) {
+      const legacy = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (legacy) {
+        window.localStorage.setItem(FAMILY_STORAGE_KEY, legacy);
+        raw = legacy;
+      }
+    }
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        memoryFamilyList = parsed;
+        return parsed;
+      }
+    }
+    return memoryFamilyList.slice();
+  } catch (e) {
+    isStorageAvailable = false;
+    return memoryFamilyList.slice();
+  }
+}
+
+function setFamilyList(list) {
+  memoryFamilyList = Array.isArray(list) ? list.slice() : [];
+  try {
+    window.localStorage.setItem(FAMILY_STORAGE_KEY, JSON.stringify(memoryFamilyList));
+    isStorageAvailable = true;
+  } catch (e) {
+    isStorageAvailable = false;
+  }
+  refreshHeaderBadges();
+}
+
+function getExpiryList() {
+  try {
+    const raw = window.localStorage.getItem(EXPIRY_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        memoryExpiryList = parsed;
+        return parsed;
+      }
+    }
+    return memoryExpiryList.slice();
+  } catch (e) {
+    return memoryExpiryList.slice();
+  }
+}
+
+function setExpiryList(list) {
+  memoryExpiryList = Array.isArray(list) ? list.slice() : [];
+  try {
+    window.localStorage.setItem(EXPIRY_STORAGE_KEY, JSON.stringify(memoryExpiryList));
+  } catch (e) {}
+  refreshHeaderBadges();
+}
+
+function getDaysUntil(dateStr) {
+  if (!dateStr) return 999;
+  const target = new Date(dateStr + "T00:00:00");
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((target - today) / (1000 * 60 * 60 * 24));
+}
+
+function countUrgentAlerts() {
+  const list = getExpiryList();
+  return list.filter(item => {
+    const diff = getDaysUntil(item.dueDate);
+    const threshold = parseInt(item.remindDays || "14", 10);
+    return diff <= threshold;
+  }).length;
+}
+
+function refreshHeaderBadges() {
+  const famCount = getFamilyList().length;
+  const urgentCount = countUrgentAlerts();
+  document.getElementById('menuFamilyCount').textContent = `${famCount}頭/羽`;
+
+  const dot = document.getElementById('menuAlertDot');
+  const expBadge = document.getElementById('menuExpiryBadge');
+  if (urgentCount > 0) {
+    dot.textContent = urgentCount;
+    dot.style.display = 'inline-block';
+    expBadge.textContent = urgentCount;
+    expBadge.style.display = 'inline-block';
+  } else {
+    dot.style.display = 'none';
+    expBadge.style.display = 'none';
+  }
+}
+
+/* =========================================================
+   メイン画面：ファミリーポータル描画＆モーダル編集
+   ========================================================= */
+function renderPortal() {
+  const list = getFamilyList();
+  const urgentCount = countUrgentAlerts();
+  refreshHeaderBadges();
+
+  const readyCount = list.filter(x => x.chipNo || x.hospitalName || x.ownerTel).length;
+  document.getElementById('statFamilyNum').textContent = `${list.length}頭/羽`;
+  document.getElementById('statKarteReady').textContent = `${readyCount}件`;
+  const alertStat = document.getElementById('statAlertNum');
+  alertStat.textContent = `${urgentCount}件`;
+  alertStat.classList.toggle('warn', urgentCount > 0);
+
+  const banner = document.getElementById('portalAlertBanner');
+  if (urgentCount > 0) {
+    banner.style.display = 'block';
+    banner.innerHTML = `⏰ <strong>常備薬・サプリ・備蓄品の見直し時期が近づいているアイテムが ${urgentCount}件 あります！</strong><br><button class="btn-sm btn-orange" style="margin-top:6px;" onclick="switchView('expiry')">期限通知センターで確認する →</button>`;
+  } else {
+    banner.style.display = 'none';
+  }
+
+  const st = document.getElementById('storageStatus');
+  st.textContent = isStorageAvailable
+    ? "※ブラウザに自動保存されます。端末移行や万が一の消去に備えるときは「バックアップを表示」から控えておけます。"
+    : "※現在のブラウザ環境では自動保存が制限されているため、バックアップテキストでの保存をおすすめします。";
+
+  const container = document.getElementById('familyList');
+  if (list.length === 0) {
+    container.innerHTML = `<div class="empty-state">まだ「うちの子」がポータルに登録されていません。<br>上の「＋ 新しいうちの子をポータルに登録する」から、大切な家族の台帳を作ってみよう！</div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(item => {
+    const unit = item.species === 'bird' ? `${item.weight}羽` : `${item.weight}kg`;
+    const ageStr = item.birthDate ? `${calcAgeText(item.birthDate)}（${item.birthDate}）` : "生年月日未登録";
+    const photoHtml = item.photoData
+      ? `<img src="${item.photoData}" alt="${escapeHtml(item.name)}">`
+      : `<div class="pet-photo-placeholder">📷<br>写真登録</div>`;
+
+    const tags = [];
+    if (item.prescriptionFood) tags.push(`<span class="mini-tag warn">療法食・専用食</span>`);
+    if (item.medication) tags.push(`<span class="mini-tag warn">常備薬・サプリ</span>`);
+    if (item.chipNo) tags.push(`<span class="mini-tag">MC登録済</span>`);
+    if (item.hospitalName) tags.push(`<span class="mini-tag">🏥 ${escapeHtml(item.hospitalName)}</span>`);
+    if (item.ownerTel) tags.push(`<span class="mini-tag">📞 緊急連絡先済</span>`);
+
+    return `
+      <div class="family-card">
+        <div class="family-top">
+          <div class="pet-photo-wrap" title="タップして写真変更" onclick="triggerPhotoUpload('${escapeHtml(item.id)}')">${photoHtml}</div>
+          <div class="family-body">
+            <div class="family-header">
+              <span class="family-name">🐾 ${escapeHtml(item.name)}</span>
+              <span style="font-size:0.72rem; color:#888;">更新:${escapeHtml(item.updatedAt || "")}</span>
+            </div>
+            <div class="family-meta">
+              <div>${escapeHtml(item.subtypeLabel || "")}</div>
+              <div>体格：<strong>${escapeHtml(unit)}</strong> ／ 年齢：<strong>${escapeHtml(ageStr)}</strong></div>
+            </div>
+            ${tags.length > 0 ? `<div class="tag-row">${tags.join("")}</div>` : ""}
+          </div>
+        </div>
+        <div class="family-actions">
+          <button class="btn-sm btn-red" onclick="openIdCard('${escapeHtml(item.id)}')">🆘 緊急時身分証</button>
+          <button class="btn-sm btn-soft" onclick="openPetFormModal('${escapeHtml(item.id)}')">📝 台帳・カルテ編集</button>
+          <button class="btn-sm btn-green" onclick="jumpToSimForPet('${escapeHtml(item.id)}')">🎒 備蓄算出</button>
+          <button class="btn-sm btn-blue" onclick="jumpToExpiryForPet('${escapeHtml(item.id)}')">⏰ 期限登録</button>
+          <button class="btn-sm btn-orange" onclick="triggerPhotoUpload('${escapeHtml(item.id)}')">📷 写真</button>
+          <button class="btn-sm btn-del" onclick="deletePet('${escapeHtml(item.id)}')">削除</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function updateModalSubtype(preserveWeight) {
+  const sp = document.getElementById('mSpecies').value || 'dog';
+  const subSelect = document.getElementById('mSubtype');
+  const label = document.getElementById('mWeightLabel');
+  const list = subtypeOptions[sp] || subtypeOptions.dog;
+  subSelect.innerHTML = "";
+  list.forEach(opt => {
+    const el = document.createElement('option');
+    el.value = opt.value;
+    el.textContent = opt.label;
+    subSelect.appendChild(el);
+  });
+  label.textContent = (sp === 'bird') ? '羽数（羽）' : '体重（kg）';
+  if (!preserveWeight) applyModalPreset();
+}
+
+function applyModalPreset() {
+  const sp = document.getElementById('mSpecies').value;
+  const subVal = document.getElementById('mSubtype').value;
+  const wInput = document.getElementById('mWeight');
+  const list = subtypeOptions[sp] || subtypeOptions.dog;
+  const found = list.find(x => x.value === subVal) || list[0];
+  if (found) {
+    wInput.step = found.step;
+    wInput.value = found.defaultVal;
+  }
+}
+
+function renderModalAge() {
+  const val = document.getElementById('mBirthDate').value;
+  const txt = calcAgeText(val);
+  document.getElementById('mAgeDisplay').textContent = txt ? `現在：${txt}` : "";
+}
+
+function openPetFormModal(petId) {
+  editingPetId = petId;
+  const item = petId ? getFamilyList().find(x => x.id === petId) : null;
+  document.getElementById('petFormModalTitle').textContent = item
+    ? `📝 ${item.name}ちゃんの台帳・カルテ編集`
+    : "🏡 新しい「うちの子」をポータルに登録";
+
+  document.getElementById('mPetName').value = item ? item.name : "";
+  document.getElementById('mSpecies').value = item ? item.species : "dog";
+  updateModalSubtype(!!item);
+  if (item) {
+    document.getElementById('mSubtype').value = item.subtype;
+    document.getElementById('mWeight').value = item.weight;
+  }
+  document.getElementById('mBirthDate').value = item ? (item.birthDate || "") : "";
+  renderModalAge();
+  document.getElementById('mDays').value = item ? (item.days || "7") : "7";
+  document.getElementById('mPrescriptionFood').checked = item ? !!item.prescriptionFood : false;
+  document.getElementById('mMedication').checked = item ? !!item.medication : false;
+
+  document.getElementById('mChipNo').value = item ? (item.chipNo || "") : "";
+  document.getElementById('mHospitalName').value = item ? (item.hospitalName || "") : "";
+  document.getElementById('mTicketNo').value = item ? (item.ticketNo || "") : "";
+  document.getElementById('mHospitalTel').value = item ? (item.hospitalTel || "") : "";
+  document.getElementById('mMedMemo').value = item ? (item.medMemo || "") : "";
+  document.getElementById('mPersonality').value = item ? (item.personality || "") : "";
+
+  document.getElementById('mOwnerName').value = item ? (item.ownerName || "") : "";
+  document.getElementById('mOwnerTel').value = item ? (item.ownerTel || "") : "";
+  document.getElementById('mSubContact').value = item ? (item.subContact || "") : "";
+  document.getElementById('mShelterMemo').value = item ? (item.shelterMemo || "") : "";
+
+  document.getElementById('petFormModal').style.display = 'flex';
+}
+
+function closePetFormModal() {
+  editingPetId = null;
+  document.getElementById('petFormModal').style.display = 'none';
+}
+
+function savePetModal() {
+  const name = document.getElementById('mPetName').value.trim();
+  if (!name) {
+    showToast("うちの子のお名前を入力してね！");
+    return;
+  }
+  const sp = document.getElementById('mSpecies').value;
+  const sub = document.getElementById('mSubtype').value;
+  const subObj = (subtypeOptions[sp] || subtypeOptions.dog).find(x => x.value === sub);
+  const subLabel = subObj ? subObj.label : sub;
+
+  const list = getFamilyList();
+  const existing = editingPetId ? list.find(x => x.id === editingPetId) : null;
+
+  const record = {
+    id: existing ? existing.id : Date.now().toString(),
+    name,
+    species: sp,
+    subtype: sub,
+    subtypeLabel: subLabel,
+    weight: document.getElementById('mWeight').value,
+    birthDate: document.getElementById('mBirthDate').value,
+    days: document.getElementById('mDays').value,
+    prescriptionFood: document.getElementById('mPrescriptionFood').checked,
+    medication: document.getElementById('mMedication').checked,
+    photoData: existing ? (existing.photoData || "") : "",
+    chipNo: document.getElementById('mChipNo').value.trim(),
+    hospitalName: document.getElementById('mHospitalName').value.trim(),
+    ticketNo: document.getElementById('mTicketNo').value.trim(),
+    hospitalTel: document.getElementById('mHospitalTel').value.trim(),
+    medMemo: document.getElementById('mMedMemo').value.trim(),
+    personality: document.getElementById('mPersonality').value.trim(),
+    ownerName: document.getElementById('mOwnerName').value.trim(),
+    ownerTel: document.getElementById('mOwnerTel').value.trim(),
+    subContact: document.getElementById('mSubContact').value.trim(),
+    shelterMemo: document.getElementById('mShelterMemo').value.trim(),
+    updatedAt: new Date().toLocaleDateString('ja-JP')
+  };
+
+  if (existing) {
+    const idx = list.findIndex(x => x.id === existing.id);
+    list[idx] = record;
+    showToast(`${name}ちゃんの台帳を更新したよ！`);
+  } else {
+    list.push(record);
+    showToast(`${name}ちゃんをファミリーポータルに登録したよ！`);
+  }
+  setFamilyList(list);
+  closePetFormModal();
+  renderPortal();
+}
+
+function deletePet(petId) {
+  const next = getFamilyList().filter(x => x.id !== petId);
+  setFamilyList(next);
+  renderPortal();
+  showToast("ポータルから削除したよ");
+}
+
+function triggerPhotoUpload(petId) {
+  uploadingPetId = petId;
+  const input = document.getElementById('photoFileInput');
+  input.value = "";
+  input.click();
+}
+
+function handlePhotoSelected(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file || !uploadingPetId) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const maxSize = 260;
+      let w = img.width, h = img.height;
+      if (w > h) {
+        if (w > maxSize) { h = Math.round(h * (maxSize / w)); w = maxSize; }
+      } else {
+        if (h > maxSize) { w = Math.round(w * (maxSize / h)); h = maxSize; }
+      }
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      const resized = canvas.toDataURL('image/jpeg', 0.8);
+
+      const list = getFamilyList();
+      const idx = list.findIndex(x => x.id === uploadingPetId);
+      if (idx >= 0) {
+        list[idx].photoData = resized;
+        setFamilyList(list);
+        renderPortal();
+        showToast(`${list[idx].name}ちゃんの写真を登録したよ！`);
+      }
+      uploadingPetId = null;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* =========================================================
+   サブツール①：防災備蓄シミュレーター（ポータル連携）
+   ========================================================= */
+function populateSimPetSelector(preselectId = "") {
+  const sel = document.getElementById('simPetSelector');
+  const list = getFamilyList();
+  sel.innerHTML = `<option value="">（新規・未登録の子として手入力で試算する）</option>`;
+  list.forEach(item => {
+    const opt = document.createElement('option');
+    opt.value = item.id;
+    opt.textContent = `🐾 ${item.name}（${item.subtypeLabel.split(" ")[0]}）`;
+    sel.appendChild(opt);
+  });
+  if (preselectId) {
+    sel.value = preselectId;
+    onSelectSimPet();
+  }
+}
+
+function jumpToSimForPet(petId) {
+  switchView('sim');
+  populateSimPetSelector(petId);
+}
+
+function onSelectSimPet() {
+  const petId = document.getElementById('simPetSelector').value;
+  if (!petId) return;
+  const item = getFamilyList().find(x => x.id === petId);
+  if (!item) return;
+
+  document.getElementById('petName').value = item.name;
+  document.getElementById('species').value = item.species;
+  updateSubtypeAndUnit(true);
+  document.getElementById('subtype').value = item.subtype;
+  document.getElementById('weight').value = item.weight;
+  document.getElementById('birthDate').value = item.birthDate || "";
+  renderAgeLabel();
+  document.getElementById('days').value = item.days || "7";
+  document.getElementById('prescriptionFood').checked = !!item.prescriptionFood;
+  document.getElementById('medication').checked = !!item.medication;
+  calculate();
+}
+
+function renderAgeLabel() {
+  const val = document.getElementById('birthDate').value;
+  const txt = calcAgeText(val);
+  document.getElementById('ageDisplay').textContent = txt ? `現在：${txt}` : "";
+}
+
+function updateSubtypeAndUnit(preserveWeight = false) {
+  const sp = document.getElementById('species').value || 'dog';
+  const subSelect = document.getElementById('subtype');
+  const label = document.getElementById('weightLabel');
+  const list = subtypeOptions[sp] || subtypeOptions.dog;
+
+  subSelect.innerHTML = "";
+  list.forEach(opt => {
+    const el = document.createElement('option');
+    el.value = opt.value;
+    el.textContent = opt.label;
+    subSelect.appendChild(el);
+  });
+  label.textContent = (sp === 'bird') ? '羽数（羽）' : '体重（kg）';
+  if (!preserveWeight) applySubtypePreset();
+}
+
+function applySubtypePreset() {
+  const sp = document.getElementById('species').value;
+  const subVal = document.getElementById('subtype').value;
+  const wInput = document.getElementById('weight');
+  const list = subtypeOptions[sp] || subtypeOptions.dog;
+  const found = list.find(x => x.value === subVal) || list[0];
+  if (found) {
+    wInput.step = found.step;
+    wInput.value = found.defaultVal;
+  }
+}
+
+function calculate() {
+  const name = document.getElementById('petName').value.trim() || 'うちの子';
+  const sp = document.getElementById('species').value;
+  const sub = document.getElementById('subtype').value;
+  const w = parseFloat(document.getElementById('weight').value) || 0.1;
+  const birthDate = document.getElementById('birthDate').value;
+  const days = parseInt(document.getElementById('days').value);
+  const hasRxFood = document.getElementById('prescriptionFood').checked;
+  const hasMed = document.getElementById('medication').checked;
+  const ageText = calcAgeText(birthDate);
+
+  let waterMl = 0, foodG = 0, sheets = 0, advice = "", extraFoodText = "";
+
+  if (sp === 'dog') {
+    waterMl = w * 65 * days;
+    foodG = w * 20 * days;
+    if (sub === 'large_dog' || w >= 25) {
+      sheets = 6 * days;
+      advice = "大型犬は1日に必要な水分量も排泄量も大きくなります。給水ボトル・大きめ容器の複数確保に加え、頑丈なクレートや排泄物の処理袋・消臭対策を多めに備えておきましょう。";
+    } else if (sub === 'small_dog') {
+      sheets = 4 * days;
+      advice = "小型犬は避難所や慣れない床でのジャンプ・抱き上げ方による腰や関節への負担に注意が必要です。滑り止めマットや体に合うハーネス・キャリーも確認しておきましょう。";
+    } else {
+      sheets = 4 * days;
+      advice = "中型犬は環境変化によるストレスや消化器トラブルにも配慮が必要です。普段使っているシーツや匂いのついたタオル・フードを切らさないように備えましょう。";
+    }
+  } else if (sp === 'cat') {
+    waterMl = w * 55 * days;
+    foodG = w * 16 * days;
+    if (sub === 'large_cat' || w >= 6) {
+      sheets = 3 * days;
+      advice = "メインクーンやラグドールなどの大型猫は、標準サイズのキャリーやトイレだと窮屈になりやすいです。体格に合う大きめキャリー（耐荷重も要確認）と、多めの水・猫砂・シーツを備えておきましょう。";
+    } else if (sub === 'small_cat') {
+      sheets = 2 * days;
+      advice = "小型猫は環境変化や寒さ・音に敏感な子も多いです。安心できる洗濯ネットや目隠し布、普段使い慣れた猫砂を小分けにして備蓄し、飲水量の低下による泌尿器トラブルを防ぎましょう。";
+    } else {
+      sheets = 2 * days;
+      advice = "猫ちゃんは環境変化やストレスで飲水量が減り、泌尿器トラブルを起こしやすいです。飲み水は切らさず、使い慣れた猫砂も小分けにして備蓄しましょう。";
+    }
+  } else if (sp === 'bird') {
+    if (sub === 'large_bird') {
+      waterMl = w * 110 * days; foodG = w * 45 * days; sheets = w * 3 * days;
+      extraFoodText = "（＋ペレット・シード・乾燥野菜やフルーツ等の補助食）";
+      advice = "ヨウムなど大型鳥は噛む力が強く、知能も高いためストレスや器具破損に注意が必要です。頑丈なキャリー・止まり木と、保温対策・安心できる環境づくりを備えましょう。";
+    } else if (sub === 'medium_bird') {
+      waterMl = w * 70 * days; foodG = w * 22 * days; sheets = w * 2 * days;
+      extraFoodText = "（＋シード・ペレット・粟穂等）";
+      advice = "中型インコ類は環境変化に敏感な子も多いです。夜間や寒暖差に備えたケージカバー・保温グッズと、普段食べ慣れたフードを切らさないようにしましょう。";
+    } else {
+      waterMl = w * 45 * days; foodG = w * 12 * days; sheets = w * 2 * days;
+      extraFoodText = "（＋シード・ペレット等）";
+      advice = "ブンチョウやセキセイインコなど小型鳥は体温低下や低血糖・脱水にとても弱いです。短時間でも冷え込まないよう保温カバーや使い捨てカイロ（直火・過熱防止の工夫）と、食べ慣れた主食を必ず備蓄しましょう。";
+    }
+  } else if (sp === 'small') {
+    if (sub === 'rabbit') {
+      waterMl = Math.max(120, w * 100) * days; foodG = Math.max(35, w * 30) * days; sheets = 3 * days;
+      extraFoodText = "（＋牧草を別枠で多めに確保）";
+      advice = "うさぎは絶食時間が続くと胃腸うっ滞など命に関わるトラブルにつながりやすいです。ペレットだけでなく牧草（チモシー）と飲み水を切らさないように備えましょう。";
+    } else if (sub === 'hamster') {
+      waterMl = Math.max(15, w * 80) * days; foodG = Math.max(8, w * 60) * days; sheets = 2 * days;
+      extraFoodText = "（＋床材・おやつ・野菜等の補助食）";
+      advice = "ハムスターは急激な冷え込みで疑似冬眠に入ってしまうリスクがあります。停電時でも使える使い捨てカイロ（直接触れない工夫）や保温対策、普段食べ慣れたフード・床材を確保しましょう。";
+    } else if (sub === 'guinea_pig') {
+      waterMl = Math.max(90, w * 110) * days; foodG = Math.max(25, w * 35) * days; sheets = 3 * days;
+      extraFoodText = "（＋牧草・ビタミンCを含む野菜やサプリ）";
+      advice = "モルモットは体内でビタミンCを合成できないため、フードや牧草に加えてビタミンC補給の工夫も大切です。環境変化によるストレスケアも意識しましょう。";
+    } else if (sub === 'chinchilla') {
+      waterMl = Math.max(40, w * 80) * days; foodG = Math.max(15, w * 35) * days; sheets = 2 * days;
+      extraFoodText = "（＋牧草・砂浴び用の砂も別途検討）";
+      advice = "チンチラは高温多湿に非常に弱く、温度管理が最重要です。夏場の暑さ対策や、ストレスによる被毛ダメージ・食欲低下に注意しながら牧草と水をしっかり備えましょう。";
+    } else if (sub === 'degu') {
+      waterMl = Math.max(25, w * 90) * days; foodG = Math.max(10, w * 40) * days; sheets = 2 * days;
+      extraFoodText = "（＋牧草・かじり木）";
+      advice = "デグーは糖分制限が必要な子も多いため、災害時も普段食べ慣れた低糖質ペレットと牧草を切らさないことが大切です。温度変化にも気をつけましょう。";
+    } else {
+      waterMl = Math.max(150, w * 70) * days; foodG = Math.max(60, w * 25) * days; sheets = 4 * days;
+      extraFoodText = "（＋牧草・根菜やペレット等）";
+      advice = "マーモットは体格が大きく活動量や排泄量も多いため、十分な広さ・頑丈さのケージやキャリーと、複数日分の水・フード・牧草・消臭対策を計画的に備えておきましょう。";
+    }
+  } else if (sp === 'reptile') {
+    if (sub === 'lizard') {
+      waterMl = Math.max(20, w * 60) * days; foodG = Math.max(5, w * 25) * days; sheets = 2 * days;
+      extraFoodText = "（昆虫食・雑食・草食など食性に合わせたフード／活餌・冷凍餌の備え）";
+      advice = "トカゲ類は変温動物のため、災害や停電で室温が下がると消化不良や体力低下につながります。パネルヒーター・保温球やカイロ等の保温手段と、食性に合った備蓄食を確認しておきましょう。";
+    } else {
+      waterMl = Math.max(20, w * 50) * days; foodG = Math.max(10, w * 20) * days; sheets = 2 * days;
+      extraFoodText = "（給餌間隔・サイズに合わせた冷凍餌等の保存方法も要確認）";
+      advice = "ヘビ類は給餌間隔が比較的長い個体も多いですが、災害時の保温環境と脱走防止（しっかりロックできるケース・キャリー）が何より重要です。停電時の温度維持手段を備えておきましょう。";
+    }
+  }
+
+  const extraDays = days + 7;
+  if (hasRxFood) foodG = Math.round(foodG * (extraDays / days));
+
+  const titleAge = ageText ? `（現在：${ageText}）` : "";
+  document.getElementById('resultTitle').textContent = `📋 ${name}ちゃんの備蓄リスト${titleAge}｜${days}日分`;
+  document.getElementById('waterRes').textContent = `約 ${(waterMl / 1000).toFixed(2)} L（2Lペットボトル ${Math.max(1, Math.ceil(waterMl / 2000))} 本）`;
+  document.getElementById('foodRes').textContent = `約 ${Math.round(foodG)} g${extraFoodText}` + (hasRxFood ? `（※特別食のため${extraDays}日分で算出）` : "");
+  document.getElementById('sheetRes').textContent = `約 ${sheets} 枚` + (sp === 'bird' ? "（ケージ底敷き交換用）" : "");
+
+  const medCard = document.getElementById('medCard');
+  if (hasRxFood || hasMed) {
+    medCard.style.display = 'block';
+    let items = [];
+    if (hasRxFood) items.push(`療法食・専用フード：${extraDays}日分`);
+    if (hasMed) items.push(`常備薬・サプリ：${extraDays}日分（処方内容・お薬手帳の控えも一緒に）`);
+    document.getElementById('medRes').textContent = items.join(' ／ ');
+  } else {
+    medCard.style.display = 'none';
+  }
+
+  document.getElementById('adviceBox').textContent = `🩺 愛玩動物看護師ワンポイント：${advice}`;
+  document.getElementById('resultArea').style.display = 'block';
+}
+
+function saveSimToPortal() {
+  const selectedId = document.getElementById('simPetSelector').value;
+  const name = document.getElementById('petName').value.trim() || 'うちの子';
+  const sp = document.getElementById('species').value;
+  const sub = document.getElementById('subtype').value;
+  const subObj = (subtypeOptions[sp] || subtypeOptions.dog).find(x => x.value === sub);
+  const subLabel = subObj ? subObj.label : sub;
+
+  const list = getFamilyList();
+  let existing = selectedId ? list.find(x => x.id === selectedId) : list.find(x => x.name === name);
+
+  const record = {
+    id: existing ? existing.id : Date.now().toString(),
+    name,
+    species: sp,
+    subtype: sub,
+    subtypeLabel: subLabel,
+    weight: document.getElementById('weight').value,
+    birthDate: document.getElementById('birthDate').value,
+    days: document.getElementById('days').value,
+    prescriptionFood: document.getElementById('prescriptionFood').checked,
+    medication: document.getElementById('medication').checked,
+    photoData: existing ? (existing.photoData || "") : "",
+    chipNo: existing ? (existing.chipNo || "") : "",
+    hospitalName: existing ? (existing.hospitalName || "") : "",
+    ticketNo: existing ? (existing.ticketNo || "") : "",
+    hospitalTel: existing ? (existing.hospitalTel || "") : "",
+    medMemo: existing ? (existing.medMemo || "") : "",
+    personality: existing ? (existing.personality || "") : "",
+    ownerName: existing ? (existing.ownerName || "") : "",
+    ownerTel: existing ? (existing.ownerTel || "") : "",
+    subContact: existing ? (existing.subContact || "") : "",
+    shelterMemo: existing ? (existing.shelterMemo || "") : "",
+    updatedAt: new Date().toLocaleDateString('ja-JP')
+  };
+
+  if (existing) {
+    const idx = list.findIndex(x => x.id === existing.id);
+    list[idx] = record;
+    showToast(`${name}ちゃんの情報をポータルに反映・更新したよ！`);
+  } else {
+    list.push(record);
+    showToast(`${name}ちゃんをファミリーポータルに新規登録したよ！`);
+  }
+  setFamilyList(list);
+  populateSimPetSelector(record.id);
+}
+
+/* =========================================================
+   サブツール②：常備薬・サプリ・備蓄品の期限見直し＆カレンダー通知
+   ========================================================= */
+function jumpToExpiryForPet(petId) {
+  switchView('expiry');
+  document.getElementById('expPetId').value = petId;
+}
+
+function renderExpiryView() {
+  const famList = getFamilyList();
+  const petSel = document.getElementById('expPetId');
+  const prevVal = petSel.value;
+  petSel.innerHTML = `<option value="all">🏡 ファミリー全体・共通備蓄</option>`;
+  famList.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = `🐾 ${p.name}`;
+    petSel.appendChild(opt);
+  });
+  if (prevVal) petSel.value = prevVal;
+
+  const list = getExpiryList().sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999"));
+  const container = document.getElementById('expiryList');
+
+  if (list.length === 0) {
+    container.innerHTML = `<div class="empty-state">まだ期限管理アイテムが登録されていないよ。<br>常備薬・サプリメント・療法食・備蓄水の期限を登録すると、見直しアラートとカレンダー通知が作れるよ！</div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(item => {
+    const pet = famList.find(p => p.id === item.petId);
+    const petName = pet ? `🐾 ${pet.name}` : "🏡 ファミリー共通";
+    const diff = getDaysUntil(item.dueDate);
+    const threshold = parseInt(item.remindDays || "14", 10);
+
+    let cardClass = "expiry-card";
+    let pillHtml = `<span class="status-pill pill-ok">残り ${diff}日</span>`;
+    if (diff < 0) {
+      cardClass += " expired";
+      pillHtml = `<span class="status-pill pill-expired">⚠️ 期限切れ（${Math.abs(diff)}日超過）</span>`;
+    } else if (diff === 0) {
+      cardClass += " expired";
+      pillHtml = `<span class="status-pill pill-expired">⚠️ 本日が期限日！</span>`;
+    } else if (diff <= threshold) {
+      cardClass += " soon";
+      pillHtml = `<span class="status-pill pill-soon">⏰ 見直し時期（あと${diff}日）</span>`;
+    }
+
+    return `
+      <div class="${cardClass}">
+        <div class="expiry-top">
+          <div>
+            <div style="font-size:0.75rem; color:#666; margin-bottom:2px;">${escapeHtml(petName)} ／ ${escapeHtml(item.category)}</div>
+            <div class="expiry-title">${escapeHtml(item.itemName)}</div>
+          </div>
+          ${pillHtml}
+        </div>
+        <div class="expiry-meta">
+          <div>期限日：<strong>${escapeHtml(item.dueDate)}</strong>（${threshold}日前に見直しアラート）</div>
+          ${item.memo ? `<div>メモ：${escapeHtml(item.memo)}</div>` : ""}
+        </div>
+        <div style="display:flex; gap:8px; margin-top:9px; flex-wrap:wrap;">
+          <button class="btn-sm btn-blue" onclick="downloadCalendarReminder('${escapeHtml(item.id)}')">📅 カレンダーに通知登録</button>
+          <button class="btn-sm btn-del" onclick="deleteExpiryItem('${escapeHtml(item.id)}')">削除</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function addExpiryItem() {
+  const itemName = document.getElementById('expItemName').value.trim();
+  const dueDate = document.getElementById('expDueDate').value;
+  if (!itemName || !dueDate) {
+    showToast("品名と期限日を入力してね！");
+    return;
+  }
+
+  const list = getExpiryList();
+  list.push({
+    id: Date.now().toString(),
+    petId: document.getElementById('expPetId').value,
+    category: document.getElementById('expCategory').value,
+    itemName,
+    dueDate,
+    remindDays: document.getElementById('expRemindDays').value,
+    memo: document.getElementById('expMemo').value.trim()
+  });
+  setExpiryList(list);
+
+  document.getElementById('expItemName').value = "";
+  document.getElementById('expMemo').value = "";
+  renderExpiryView();
+  showToast("期限アラートリストに追加したよ！");
+}
+
+function deleteExpiryItem(id) {
+  const next = getExpiryList().filter(x => x.id !== id);
+  setExpiryList(next);
+  renderExpiryView();
+  showToast("期限リストから削除したよ");
+}
+
+function downloadCalendarReminder(id) {
+  const item = getExpiryList().find(x => x.id === id);
+  if (!item || !item.dueDate) return;
+
+  const famList = getFamilyList();
+  const pet = famList.find(p => p.id === item.petId);
+  const petName = pet ? pet.name : "ファミリー共通";
+
+  const due = new Date(item.dueDate + "T09:00:00");
+  const remindDays = parseInt(item.remindDays || "14", 10);
+  const remindDate = new Date(due.getTime() - remindDays * 24 * 60 * 60 * 1000);
+
+  const fmt = d => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}${m}${day}`;
+  };
+
+  const dtStart = fmt(remindDate);
+  const dtEnd = fmt(new Date(remindDate.getTime() + 24 * 60 * 60 * 1000));
+  const summary = `【うちの子見直し】${petName}：${item.itemName}（期限:${item.dueDate}）`;
+  const desc = `カテゴリ: ${item.category}\\n品名: ${item.itemName}\\n期限日: ${item.dueDate}\\nメモ: ${item.memo || "なし"}\\n（うちの子ファミリーポータルより）`;
+
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//UchinokoFamilyPortal//JP",
+    "BEGIN:VEVENT",
+    `UID:uchinoko-${item.id}@portal`,
+    `DTSTAMP:${fmt(new Date())}T000000Z`,
+    `DTSTART;VALUE=DATE:${dtStart}`,
+    `DTEND;VALUE=DATE:${dtEnd}`,
+    `SUMMARY:${summary}`,
+    `DESCRIPTION:${desc}`,
+    "BEGIN:VALARM",
+    "TRIGGER:-PT0M",
+    "ACTION:DISPLAY",
+    `DESCRIPTION:${summary}`,
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ].join("\r\n");
+
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `期限見直し通知_${petName}_${item.itemName}.ics`;
+  link.click();
+  showToast("カレンダー通知ファイル(.ics)を作成したよ！開くとカレンダーに登録できるよ");
+}
+
+/* =========================================================
+   全画面 緊急時身分証カード（画像保存＆QRコード）
+   ========================================================= */
+function buildQrTextPayload(item) {
+  const unit = item.species === 'bird' ? `${item.weight}羽` : `${item.weight}kg`;
+  const ageStr = item.birthDate ? `${calcAgeText(item.birthDate)}(${item.birthDate})` : "未登録";
+  return [
+    `[うちの子ファミリーポータル 緊急身分証]`,
+    `名前:${item.name} / ${unit} / 年齢:${ageStr}`,
+    `種別:${item.subtypeLabel || ""}`,
+    `MC:${item.chipNo || "未登録"}`,
+    `病院:${item.hospitalName || "未登録"} No.${item.ticketNo || "-"} ${item.hospitalTel || ""}`,
+    `投薬/アレルギー:${item.medMemo || "なし"}`,
+    `性格/注意:${item.personality || "なし"}`,
+    `飼い主:${item.ownerName || "未登録"} ${item.ownerTel || ""}`,
+    `第2連絡先:${item.subContact || "未登録"}`,
+    `預け先メモ:${item.shelterMemo || "なし"}`
+  ].join("\n");
+}
+
+function openIdCard(petId) {
+  const item = getFamilyList().find(x => x.id === petId);
+  if (!item) return;
+  viewingIdCardPetId = petId;
+
+  const unit = item.species === 'bird' ? `${item.weight}羽` : `${item.weight}kg`;
+  const ageStr = item.birthDate ? `${calcAgeText(item.birthDate)}（${item.birthDate}生）` : "未登録";
+  const photoBox = item.photoData
+    ? `<div class="idcard-photo"><img src="${item.photoData}" alt="${escapeHtml(item.name)}"></div>`
+    : `<div class="idcard-photo"><span style="font-size:0.75rem; color:#666; text-align:center;">写真<br>未登録</span></div>`;
+
+  const hospitalLine = [
+    item.hospitalName ? `🏥 ${escapeHtml(item.hospitalName)}` : "病院名：未登録",
+    item.ticketNo ? `診察券No：${escapeHtml(item.ticketNo)}` : null,
+    item.hospitalTel ? `TEL：${escapeHtml(item.hospitalTel)}` : null
+  ].filter(Boolean).join(" ／ ");
+
+  const ownerPrimary = [
+    item.ownerName ? `飼い主：${escapeHtml(item.ownerName)}` : "飼い主：未登録",
+    item.ownerTel ? `TEL：${escapeHtml(item.ownerTel)}` : null
+  ].filter(Boolean).join(" ／ ");
+
+  const ownerSecondary = item.subContact ? `第2連絡先：${escapeHtml(item.subContact)}` : "第2連絡先：未登録";
+  const shelterLine = item.shelterMemo ? `\n預け先・避難メモ：${escapeHtml(item.shelterMemo)}` : "";
+
+  const qrData = encodeURIComponent(buildQrTextPayload(item));
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=4&data=${qrData}`;
+
+  document.getElementById('idCardContent').innerHTML = `
+    <span class="idcard-badge">EMERGENCY PET ID CARD｜緊急時身分証</span>
+    <div class="idcard-hero">
+      ${photoBox}
+      <div>
+        <h2 class="idcard-name">${escapeHtml(item.name)}</h2>
+        <div class="idcard-sub">
+          ${escapeHtml(item.subtypeLabel || "")}<br>
+          年齢：<strong>${escapeHtml(ageStr)}</strong> ／ 体重・羽数：<strong>${escapeHtml(unit)}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="idcard-grid">
+      <div class="idcard-item owner">
+        <div class="idcard-label">📞 飼い主・緊急連絡先（第1・第2連絡先）</div>
+        <div class="idcard-val">${ownerPrimary}\n${ownerSecondary}${shelterLine}</div>
+      </div>
+      <div class="idcard-item">
+        <div class="idcard-label">🔖 マイクロチップ番号</div>
+        <div class="idcard-val">${escapeHtml(item.chipNo || "未登録")}</div>
+      </div>
+      <div class="idcard-item">
+        <div class="idcard-label">🏥 かかりつけ動物病院・診察券番号</div>
+        <div class="idcard-val">${hospitalLine}</div>
+      </div>
+      <div class="idcard-item warn">
+        <div class="idcard-label">💊 アレルギー・投薬メモ</div>
+        <div class="idcard-val">${escapeHtml(item.medMemo || "特記事項なし / 未登録")}</div>
+      </div>
+      <div class="idcard-item warn">
+        <div class="idcard-label">🐾 性格・注意点（怖がり・噛み癖など）</div>
+        <div class="idcard-val">${escapeHtml(item.personality || "特記事項なし / 未登録")}</div>
+      </div>
+    </div>
+
+    <div class="qr-box">
+      <img src="${qrUrl}" alt="緊急時QRコード">
+      <div class="qr-desc">
+        <strong>📲 オフライン読み取り用QRコード</strong><br>
+        避難所スタッフや動物病院のスマホカメラで読み取ると、通信環境がなくても上記カルテ文字情報がそのまま表示されます。「📥 画像として保存」で端末アルバムに保存しておくのがおすすめです。
+      </div>
+    </div>
+
+    <div class="idcard-footer">
+      うちの子ファミリーポータル（愛玩動物看護師監修）｜最終更新：${escapeHtml(item.updatedAt || "")}
+    </div>
+  `;
+
+  document.getElementById('idCardOverlay').style.display = 'flex';
+}
+
+function closeIdCard() {
+  viewingIdCardPetId = null;
+  document.getElementById('idCardOverlay').style.display = 'none';
+}
+
+function wrapCanvasText(ctx, text, maxWidth) {
+  const lines = [];
+  String(text || "").split("\n").forEach(paragraph => {
+    let line = "";
+    for (const ch of paragraph) {
+      const test = line + ch;
+      if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+        lines.push(line);
+        line = ch;
+      } else {
+        line = test;
+      }
+    }
+    lines.push(line);
+  });
+  return lines;
+}
+
+function downloadIdCardImage() {
+  if (!viewingIdCardPetId) return;
+  const item = getFamilyList().find(x => x.id === viewingIdCardPetId);
+  if (!item) return;
+
+  const canvas = document.createElement('canvas');
+  const W = 760;
+  const ctx = canvas.getContext('2d');
+
+  const unit = item.species === 'bird' ? `${item.weight}羽` : `${item.weight}kg`;
+  const ageStr = item.birthDate ? `${calcAgeText(item.birthDate)}（${item.birthDate}生）` : "未登録";
+  const hospitalLine = [
+    item.hospitalName ? item.hospitalName : "未登録",
+    item.ticketNo ? `診察券No:${item.ticketNo}` : null,
+    item.hospitalTel ? `TEL:${item.hospitalTel}` : null
+  ].filter(Boolean).join(" / ");
+  const ownerLine = [
+    item.ownerName ? `飼い主:${item.ownerName}` : "飼い主:未登録",
+    item.ownerTel ? `TEL:${item.ownerTel}` : null,
+    item.subContact ? `第2連絡先:${item.subContact}` : null,
+    item.shelterMemo ? `預け先メモ:${item.shelterMemo}` : null
+  ].filter(Boolean).join("\n");
+
+  const blocks = [
+    { title: "📞 飼い主・緊急連絡先", body: ownerLine, bg: "#eef5fb", border: "#1f6fa8" },
+    { title: "🔖 マイクロチップ番号", body: item.chipNo || "未登録", bg: "#f6f4ee", border: "#2b593f" },
+    { title: "🏥 かかりつけ動物病院・診察券番号", body: hospitalLine, bg: "#f6f4ee", border: "#2b593f" },
+    { title: "💊 アレルギー・投薬メモ", body: item.medMemo || "特記事項なし / 未登録", bg: "#fff3f2", border: "#c93b2b" },
+    { title: "🐾 性格・注意点（怖がり・噛み癖など）", body: item.personality || "特記事項なし / 未登録", bg: "#fff3f2", border: "#c93b2b" }
+  ];
+
+  ctx.font = "bold 22px sans-serif";
+  let totalH = 260;
+  blocks.forEach(b => {
+    b.lines = wrapCanvasText(ctx, b.body, W - 110);
+    totalH += 44 + b.lines.length * 30 + 16;
+  });
+  totalH += 60;
+
+  canvas.width = W;
+  canvas.height = totalH;
+
+  ctx.fillStyle = "#fffef9";
+  ctx.fillRect(0, 0, W, totalH);
+  ctx.strokeStyle = "#c93b2b";
+  ctx.lineWidth = 8;
+  ctx.strokeRect(4, 4, W - 8, totalH - 8);
+
+  ctx.fillStyle = "#c93b2b";
+  ctx.fillRect(32, 28, 360, 34);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 17px sans-serif";
+  ctx.fillText("EMERGENCY PET ID CARD｜緊急時身分証", 44, 51);
+
+  const finalizeAndDownload = () => {
+    ctx.fillStyle = "#1f2923";
+    ctx.font = "bold 34px sans-serif";
+    ctx.fillText(item.name, 195, 122);
+
+    ctx.fillStyle = "#444444";
+    ctx.font = "19px sans-serif";
+    const subLines = wrapCanvasText(ctx, item.subtypeLabel || "", W - 230);
+    subLines.slice(0, 2).forEach((l, i) => ctx.fillText(l, 195, 154 + i * 25));
+
+    ctx.font = "bold 20px sans-serif";
+    ctx.fillStyle = "#2b593f";
+    ctx.fillText(`年齢：${ageStr} ／ ${unit}`, 195, 212);
+
+    let y = 246;
+    blocks.forEach(b => {
+      const boxH = 40 + b.lines.length * 30;
+      ctx.fillStyle = b.bg;
+      ctx.fillRect(32, y, W - 64, boxH);
+      ctx.fillStyle = b.border;
+      ctx.fillRect(32, y, 8, boxH);
+
+      ctx.fillStyle = "#666666";
+      ctx.font = "bold 16px sans-serif";
+      ctx.fillText(b.title, 52, y + 25);
+
+      ctx.fillStyle = "#111111";
+      ctx.font = "bold 21px sans-serif";
+      b.lines.forEach((line, idx) => {
+        ctx.fillText(line, 52, y + 54 + idx * 30);
+      });
+      y += boxH + 14;
+    });
+
+    ctx.fillStyle = "#777777";
+    ctx.font = "16px sans-serif";
+    ctx.fillText(`うちの子ファミリーポータル（愛玩動物看護師監修）｜最終更新：${item.updatedAt || ""}`, 32, y + 24);
+
+    const link = document.createElement('a');
+    link.download = `緊急時身分証_${item.name}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast(`${item.name}ちゃんの身分証画像を保存したよ！`);
+  };
+
+  if (item.photoData) {
+    const petImg = new Image();
+    petImg.onload = () => {
+      ctx.fillStyle = "#eef2ef";
+      ctx.fillRect(32, 82, 140, 140);
+      ctx.drawImage(petImg, 32, 82, 140, 140);
+      ctx.strokeStyle = "#2b593f";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(32, 82, 140, 140);
+      finalizeAndDownload();
+    };
+    petImg.onerror = finalizeAndDownload;
+    petImg.src = item.photoData;
+  } else {
+    ctx.fillStyle = "#eef2ef";
+    ctx.fillRect(32, 82, 140, 140);
+    ctx.fillStyle = "#666";
+    ctx.font = "18px sans-serif";
+    ctx.fillText("写真未登録", 56, 158);
+    finalizeAndDownload();
+  }
+}
+
+/* =========================================================
+   バックアップ書き出し・復元
+   ========================================================= */
+function exportBackup() {
+  const payload = {
+    family: getFamilyList(),
+    expiry: getExpiryList()
+  };
+  document.getElementById('backupText').value = JSON.stringify(payload, null, 2);
+  showToast("ポータル＆期限データをバックアップ表示したよ！");
+}
+
+function importBackup() {
+  const raw = document.getElementById('backupText').value.trim();
+  if (!raw) {
+    showToast("復元するテキストを貼り付けてね");
+    return;
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      setFamilyList(parsed);
+    } else if (parsed && typeof parsed === "object") {
+      if (Array.isArray(parsed.family)) setFamilyList(parsed.family);
+      if (Array.isArray(parsed.expiry)) setExpiryList(parsed.expiry);
+    } else {
+      throw new Error("Invalid");
+    }
+    renderPortal();
+    showToast("バックアップからデータを復元したよ！");
+  } catch (e) {
+    showToast("データの形式が正しくないみたい…確認してみてね");
+  }
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[s]));
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  updateSubtypeAndUnit();
+  updateModalSubtype(false);
+  renderPortal();
+});
+updateSubtypeAndUnit();
+updateModalSubtype(false);
+renderPortal();
+</script>
+</body>
+</html>
